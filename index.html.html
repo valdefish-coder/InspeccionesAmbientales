@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Inspecciones Ambientales — Eólico CR</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --g2:#0f3020;--g3:#1D9E75;--g4:#5DCAA5;--g5:#9FE1CB;
+  --a2:#BA7517;--a3:#EF9F27;--a4:#FAEEDA;
+  --r2:#A32D2D;--r3:#E24B4A;
+  --b2:#185FA5;--b3:#378ADD;
+  --s2:#5F5E5A;--s3:#B4B2A9;
+  --bg:#0f1a14;--surface:#141f18;--card:#1a2b1f;
+  --border:rgba(29,158,117,.15);--border2:rgba(29,158,117,.28);
+  --text:#e8f4ee;--text2:#9fbfac;--text3:#5d8070;
+  --font:'DM Sans',system-ui,sans-serif;
+  --font-h:'Syne',system-ui,sans-serif;
+  --font-m:'DM Mono',monospace;
+  --r:10px;--r-sm:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--g2);border-radius:2px}
+/* HEADER */
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:200}
+.hdr-logo{font-family:var(--font-h);font-size:1rem;font-weight:700;color:var(--g3);letter-spacing:-.02em}
+.hdr-sub{font-size:.68rem;color:var(--text3);font-family:var(--font-m)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hdr-badge{background:var(--g2);color:var(--g4);font-size:.65rem;padding:2px 8px;border-radius:20px;font-family:var(--font-m)}
+.sdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;cursor:pointer}
+/* NAV */
+.nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:48px;z-index:199}
+.nav::-webkit-scrollbar{display:none}
+.nav-t{padding:.62rem .85rem;font-size:.73rem;font-weight:500;white-space:nowrap;cursor:pointer;border-bottom:2px solid transparent;color:var(--text3);transition:all .15s;flex-shrink:0;font-family:var(--font-h)}
+.nav-t.on{color:var(--g3);border-bottom-color:var(--g3)}
+/* SECTIONS */
+.sec{display:none;padding:1rem;animation:fi .2s ease}
+.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:.75rem}
+.ch{font-family:var(--font-h);font-size:.7rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem}
+.cg{border-left:2px solid var(--g3)}.ca{border-left:2px solid var(--a2)}.cr{border-left:2px solid var(--r2)}.cb{border-left:2px solid var(--b2)}
+/* FORMS */
+label{display:block;font-size:.75rem;font-weight:500;color:var(--text3);margin-bottom:3px;margin-top:11px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;font-family:var(--font);font-size:.88rem;padding:.5rem .75rem;border:1px solid var(--border2);border-radius:var(--r-sm);background:rgba(0,0,0,.2);color:var(--text);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+textarea{resize:vertical;min-height:70px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235d8070' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;background-color:rgba(0,0,0,.25);padding-right:2rem}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+/* AUTOCOMPLETE */
+.acw{position:relative}
+.acl{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--border2);border-radius:var(--r-sm);z-index:400;max-height:160px;overflow-y:auto;display:none}
+.aci{padding:.42rem .75rem;font-size:.83rem;cursor:pointer;color:var(--text2)}
+.aci:hover{background:rgba(29,158,117,.12);color:var(--g4)}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.55rem 1rem;border-radius:var(--r-sm);font-family:var(--font-h);font-size:.82rem;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;user-select:none;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
+.bp{background:var(--g3);color:#fff;border-color:var(--g3)}.bp:hover{background:var(--g4)}
+.bs{background:transparent;color:var(--g3);border-color:var(--border2)}.bs:hover{background:rgba(29,158,117,.08)}
+.bd{background:var(--r2);color:#fff}.ba{background:var(--a2);color:#fff}.bb{background:var(--b2);color:#fff}
+.bsm{padding:.3rem .65rem;font-size:.75rem}.bfw{width:100%;justify-content:center;margin-top:.5rem}
+.brow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+/* KPIs */
+.kgrid{display:grid;gap:8px;margin-bottom:1rem}
+.kgrid.k2{grid-template-columns:repeat(2,1fr)}.kgrid.k3{grid-template-columns:repeat(3,1fr)}.kgrid.k4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:.75rem;text-align:center}
+.kpi .v{font-family:var(--font-m);font-size:1.5rem;font-weight:500;line-height:1}
+.kpi .l{font-size:.66rem;color:var(--text3);margin-top:4px;font-family:var(--font-h);text-transform:uppercase;letter-spacing:.06em}
+.kg .v{color:var(--g3)}.ka .v{color:var(--a3)}.kr .v{color:var(--r3)}.kb .v{color:var(--b3)}
+/* PROGRESS */
+.pb{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin:5px 0}
+.pf{height:100%;border-radius:3px;transition:width .5s ease}
+/* CHIPS */
+.chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:500;font-family:var(--font-h)}
+.cg2{background:rgba(29,158,117,.15);color:var(--g4)}.ca2{background:rgba(186,117,23,.15);color:var(--a3)}
+.cr2{background:rgba(163,45,45,.15);color:var(--r3)}.cb2{background:rgba(24,95,165,.15);color:var(--b3)}
+.cs2{background:rgba(95,94,90,.15);color:var(--s3)}
+/* SCORE ITEMS */
+.sci{display:flex;align-items:center;gap:8px;padding:.52rem 0;border-bottom:1px solid var(--border)}
+.sci:last-child{border-bottom:none}
+.scl{flex:1;font-size:.81rem;color:var(--text2);line-height:1.3}
+.scl small{display:block;font-size:.67rem;color:var(--text3);margin-top:1px}
+.scbs{display:flex;gap:3px}
+.scb{width:30px;height:30px;border-radius:50%;border:1px solid var(--border2);background:transparent;cursor:pointer;font-size:.82rem;display:flex;align-items:center;justify-content:center;transition:all .12s;color:var(--text3);touch-action:manipulation}
+.scb.s0{background:rgba(226,75,74,.2);border-color:var(--r3);color:var(--r3)}
+.scb.s1{background:rgba(239,159,39,.2);border-color:var(--a3);color:var(--a3)}
+.scb.s2{background:rgba(29,158,117,.2);border-color:var(--g3);color:var(--g3)}
+.scb.sna{background:rgba(95,94,90,.2);border-color:var(--s3);color:var(--s3)}
+/* PHOTOS */
+.foto-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:.75rem;background:rgba(29,158,117,.12);border:1.5px solid var(--border2);border-radius:var(--r);color:var(--g4);font-family:var(--font-h);font-size:.88rem;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pthumb{position:relative;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:rgba(0,0,0,.2)}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.prm{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.68rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* WORKFLOW */
+.wfi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:.85rem;margin-bottom:.6rem;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:border-color .2s}
+.wfi:hover{border-color:var(--border2)}
+.wfic{width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.wfin{flex:1;min-width:0}
+.wfin .t{font-size:.86rem;font-weight:500;color:var(--text)}
+.wfin .m{font-size:.72rem;color:var(--text3);margin-top:2px;font-family:var(--font-m)}
+/* MODAL */
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;align-items:flex-end;justify-content:center}
+.mov.open{display:flex}
+.modal{background:var(--surface);border-radius:14px 14px 0 0;border-top:1px solid var(--border2);width:100%;max-width:680px;max-height:93vh;overflow-y:auto;padding:1.2rem}
+.mhnd{width:36px;height:3px;background:var(--border2);border-radius:2px;margin:0 auto .85rem}
+.mtit{font-family:var(--font-h);font-size:.96rem;font-weight:600;margin-bottom:1rem;color:var(--text)}
+/* STEPS */
+.steps{display:flex;gap:0;margin-bottom:1.1rem}
+.step{flex:1;text-align:center;position:relative}
+.step::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:1px;background:var(--border)}
+.step:last-child::after{display:none}
+.sdot2{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:.72rem;position:relative;z-index:1;background:var(--surface)}
+.step.done .sdot2{background:var(--g3);border-color:var(--g3);color:#fff}
+.step.active .sdot2{border-color:var(--g3);color:var(--g3)}
+.slbl{font-size:.6rem;color:var(--text3);margin-top:3px;font-family:var(--font-h)}
+/* TIMELINE */
+.tli{display:flex;gap:10px;padding:.45rem 0}
+.tld{width:9px;height:9px;border-radius:50%;background:var(--g3);flex-shrink:0;margin-top:4px}
+.tld.p{background:var(--a2)}.tld.r{background:var(--r2)}
+.tlc .t{font-size:.81rem;color:var(--text2)}.tlc .m{font-size:.69rem;color:var(--text3);font-family:var(--font-m)}
+/* GPS */
+.gps-row{display:flex;gap:8px;align-items:flex-end}
+.gps-val{flex:1;background:rgba(0,0,0,.25);border-radius:var(--r-sm);padding:.45rem .7rem;font-family:var(--font-m);font-size:.78rem;color:var(--text3)}
+/* BANNERS */
+.banner{border-radius:var(--r-sm);padding:.5rem .8rem;font-size:.78rem;display:flex;align-items:center;gap:8px;margin-bottom:.65rem}
+.bng{background:rgba(29,158,117,.1);border:1px solid rgba(29,158,117,.2);color:var(--g4)}
+.bna{background:rgba(186,117,23,.12);border:1px solid rgba(186,117,23,.25);color:var(--a3)}
+.bnr{background:rgba(163,45,45,.12);border:1px solid rgba(163,45,45,.25);color:var(--r3)}
+.bnb{background:rgba(24,95,165,.12);border:1px solid rgba(24,95,165,.25);color:var(--b3)}
+/* EMAIL TAGS */
+.etag{display:inline-flex;align-items:center;gap:5px;background:rgba(29,158,117,.12);border:1px solid var(--border2);border-radius:20px;padding:3px 10px;font-size:.74rem;color:var(--g4);margin:3px}
+.etag button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.8rem}
+/* PILL TABS */
+.ptabs{display:flex;background:rgba(0,0,0,.2);border-radius:8px;padding:3px;margin-bottom:.85rem;overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{flex:1;text-align:center;padding:.4rem .5rem;border-radius:6px;font-size:.72rem;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--text3);transition:all .15s;flex-shrink:0;font-family:var(--font-h)}
+.ptab.on{background:var(--card);color:var(--g3);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+/* PA WIZARD */
+.pain{display:flex;gap:10px;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.79rem;color:var(--text2);line-height:1.5}
+.pain:last-of-type{border:none}
+.panum{width:21px;height:21px;border-radius:50%;background:var(--b2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.67rem;font-weight:700;flex-shrink:0;margin-top:1px}
+.cblk{background:rgba(0,0,0,.35);border:1px solid var(--border2);border-radius:var(--r-sm);padding:.5rem .7rem;font-family:var(--font-m);font-size:.72rem;color:var(--g4);word-break:break-all}
+.cchip{background:rgba(55,138,221,.15);color:var(--b3);padding:1px 7px;border-radius:4px;font-family:var(--font-m);font-size:.74rem}
+/* SEMÁFORO */
+.sf-row{display:flex;align-items:center;gap:8px;padding:.38rem 0;border-bottom:1px solid var(--border)}
+.sf-row:last-child{border:none}
+.sf-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sf-name{flex:1;font-size:.78rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sf-bar{width:80px;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;flex-shrink:0}
+.sf-fill{height:100%;border-radius:3px}
+.sf-pct{font-family:var(--font-m);font-size:.72rem;min-width:30px;text-align:right;flex-shrink:0}
+/* CHART WRAP */
+.cwrap{position:relative;width:100%}
+/* EMPTY */
+.empty{text-align:center;padding:1.5rem 1rem;color:var(--text3)}
+.empty .ico{font-size:1.6rem;margin-bottom:.4rem}
+.empty p{font-size:.82rem}
+/* HR */
+hr{border:none;border-top:1px solid var(--border);margin:.85rem 0}
+/* RESPONSIVE */
+@media(min-width:600px){.sec{padding:1.25rem;max-width:780px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div>
+    <div class="hdr-logo">⟁ Inspecciones Ambientales</div>
+    <div class="hdr-sub">Eólico Orosi–Alisios · ISO 14001</div>
+  </div>
+  <div class="hdr-r">
+    <div class="sdot" id="sdot" title="Estado de sincronización" onclick="showTab('configuracion')"></div>
+    <span class="hdr-badge" id="dbadge"></span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-t on" onclick="showTab('dashboard')">Dashboard</div>
+  <div class="nav-t" onclick="showTab('inspeccion')">Inspección</div>
+  <div class="nav-t" onclick="showTab('correcciones')">Correcciones</div>
+  <div class="nav-t" onclick="showTab('incidentes')">Incidentes</div>
+  <div class="nav-t" onclick="showTab('informes')">Informes</div>
+  <div class="nav-t" onclick="showTab('config')">Config</div>
+</nav>
+
+<!-- ═══════ DASHBOARD ═══════ -->
+<section class="sec on" id="tab-dashboard">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+    <div>
+      <div style="font-family:var(--font-h);font-size:.98rem;font-weight:700">Panel de Control</div>
+      <div style="font-size:.73rem;color:var(--text3)" id="dashSub">Proyecto Eólico Orosi–Alisios</div>
+    </div>
+    <button class="btn bs bsm" onclick="generateMonthlyReport()">📊 Mensual</button>
+  </div>
+
+  <div class="kgrid k4">
+    <div class="kpi kg"><div class="v" id="k1">—</div><div class="l">Cumplimiento</div></div>
+    <div class="kpi ka"><div class="v" id="k2">0</div><div class="l">Abiertas</div></div>
+    <div class="kpi kb"><div class="v" id="k3">0</div><div class="l">Cerradas</div></div>
+    <div class="kpi kr"><div class="v" id="k4">0</div><div class="l">Incidentes</div></div>
+  </div>
+
+  <!-- Charts -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.75rem">
+    <div class="card" style="padding:.75rem">
+      <div class="ch">Tendencia</div>
+      <div class="cwrap" style="height:130px"><canvas id="cTrend"></canvas></div>
+    </div>
+    <div class="card" style="padding:.75rem">
+      <div class="ch">Incidentes</div>
+      <div class="cwrap" style="height:130px"><canvas id="cInc"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Semáforo por área -->
+  <div class="card">
+    <div class="ch" style="display:flex;justify-content:space-between"><span>Semáforo por área</span><span style="font-size:.65rem;color:var(--text3)">última inspección</span></div>
+    <div id="semaforo"><div class="empty"><div class="ico">🔍</div><p>Sin inspecciones aún</p></div></div>
+  </div>
+
+  <!-- Días abiertos + Resumen inspector -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin-bottom:.75rem">
+    <div class="card" style="padding:.75rem">
+      <div class="ch">Hallazgos abiertos</div>
+      <div id="diasAbiertos"><div class="empty" style="padding:.5rem"><p>—</p></div></div>
+    </div>
+    <div class="card" style="padding:.75rem">
+      <div class="ch">Por inspector</div>
+      <div id="resInspector"><div class="empty" style="padding:.5rem"><p>—</p></div></div>
+    </div>
+  </div>
+
+  <!-- Open inspections -->
+  <div class="card ca">
+    <div class="ch" style="display:flex;align-items:center;justify-content:space-between"><span>Inspecciones con hallazgos</span><span class="chip ca2" id="openCount">0</span></div>
+    <div id="openInspList"><div class="empty"><div class="ico">✓</div><p>Sin hallazgos abiertos</p></div></div>
+  </div>
+
+  <!-- Pending corrections -->
+  <div class="card cr">
+    <div class="ch" style="display:flex;align-items:center;justify-content:space-between"><span>Correcciones para aprobar</span><span class="chip cr2" id="pendApprCount">0</span></div>
+    <div id="pendApprList"><div class="empty"><div class="ico">📋</div><p>Sin correcciones pendientes</p></div></div>
+  </div>
+
+  <!-- Open incidents -->
+  <div class="card cb">
+    <div class="ch" style="display:flex;align-items:center;justify-content:space-between"><span>Incidentes activos</span><span class="chip cb2" id="openIncCount">0</span></div>
+    <div id="openIncList"><div class="empty"><div class="ico">📋</div><p>Sin incidentes activos</p></div></div>
+  </div>
+
+  <div class="brow">
+    <button class="btn bp" style="flex:1" onclick="showTab('inspeccion')">+ Inspección</button>
+    <button class="btn bd" style="flex:1" onclick="showTab('incidentes')">⚠ Incidente</button>
+  </div>
+</section>
+
+<!-- ═══════ INSPECCIÓN ═══════ -->
+<section class="sec" id="tab-inspeccion">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem">
+    <div><div style="font-family:var(--font-h);font-size:.98rem;font-weight:700">Inspección de Sitios</div>
+    <div style="font-size:.73rem;color:var(--text3)">ISO 14001 · Legislación CR · GRI</div></div>
+    <div style="display:flex;gap:6px">
+      <button class="btn bp bsm" onclick="showInspForm()">+ Nueva</button>
+      <button class="btn bs bsm" onclick="showInspList()">Historial</button>
+    </div>
+  </div>
+
+  <div id="inspForm">
+    <div class="card">
+      <label>Parque Eólico</label>
+      <select id="parqueInsp" onchange="checkOtroParqueInsp()">
+        <option value="PE Orosi">PE Orosi</option>
+        <option value="PE Miramar">PE Miramar</option>
+        <option value="PE La Perla">PE La Perla</option>
+        <option value="PE El Quijote">PE El Quijote</option>
+        <option value="otro">Otro (especificar)</option>
+      </select>
+      <div id="otroParqueInspDiv" style="display:none;margin-top:6px">
+        <input id="otroParqueInsp" type="text" placeholder="Nombre del parque eólico">
+      </div>
+      <label>Área a inspeccionar</label>
+      <select id="areaSelect" onchange="loadChecklist()">
+        <option value="">— Seleccione área —</option>
+        <option value="almacen">Almacén General</option>
+        <option value="bodega_peligrosos">Bodega Materiales Peligrosos</option>
+        <option value="bodega_residuos">Bodega Residuos Peligrosos</option>
+        <option value="edif_orosi">Edificio O&M Orosi</option>
+        <option value="edif_alisios">Edificio O&M Alisios</option>
+        <option value="plataformas">Plataformas de Turbina</option>
+        <option value="parqueo">Área de Parqueo</option>
+        <option value="bodega_mant">Bodega Mantenimiento</option>
+        <option value="taller_mant">Taller Mantenimiento</option>
+        <option value="colector">Colector Aéreo</option>
+        <option value="linea_trans">Línea de Transmisión</option>
+        <option value="subestacion">Subestación Eléctrica</option>
+        <option value="caminos">Caminos de Acceso / Vías Internas</option>
+        <option value="zona_natural">Zona Amortiguamiento / Área Natural</option>
+        <option value="obras_civiles">Obras Civiles / Plataformas en Construcción</option>
+        <option value="personal_campo">Personal en Campo</option>
+      </select>
+      <label>Inspector responsable</label>
+      <div class="acw"><input id="inspector" type="text" placeholder="Nombre del inspector" oninput="ac(this,'personas')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-inspector"></div></div>
+      <label>Responsable de correcciones</label>
+      <div class="acw"><input id="respCorr" type="text" placeholder="Nombre responsable" oninput="ac(this,'personas')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-respCorr"></div></div>
+      <label>Email responsable correcciones</label>
+      <div class="acw"><input id="emailCorr" type="email" placeholder="correo@empresa.com" oninput="ac(this,'emails')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-emailCorr"></div></div>
+      <label>Fecha y hora</label>
+      <input id="fechaInsp" type="datetime-local">
+      <label>Fecha límite para correcciones</label>
+      <input id="fechaLimite" type="date">
+      <label>Condición climática</label>
+      <select id="climaInsp"><option>Soleado</option><option>Nublado</option><option>Lluvioso</option><option>Viento fuerte</option></select>
+    </div>
+
+    <div id="clWrap" style="display:none">
+      <div class="card cg">
+        <div class="ch" id="clTitle">Lista de Verificación</div>
+        <div id="clItems"></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">Valoración cuantitativa</div>
+        <div class="kgrid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="kpi kg"><div class="v" id="sPct">—</div><div class="l">Cumplimiento</div></div>
+          <div class="kpi ka"><div class="v" id="sYes">0</div><div class="l">Conformes</div></div>
+          <div class="kpi kr"><div class="v" id="sNo">0</div><div class="l">No conf.</div></div>
+          <div class="kpi" style="background:rgba(95,94,90,.1)"><div class="v" id="sNA" style="color:var(--s3)">0</div><div class="l" style="color:var(--s3)">N/A</div></div>
+        </div>
+        <div class="pb"><div class="pf" id="sPctBar" style="width:0%;background:var(--g3)"></div></div>
+        <p style="font-size:.67rem;color:var(--text3);margin-top:4px">✓ Conforme · ⚠ Parcial · ✗ No Conforme · N/A excluido del cálculo</p>
+      </div>
+
+      <div class="card">
+        <div class="ch">Observaciones y hallazgos</div>
+        <textarea id="obsInsp" placeholder="Describa hallazgos, condiciones observadas, acciones requeridas..."></textarea>
+      </div>
+
+      <div class="card">
+        <div class="ch">Fotografías</div>
+        <input type="file" id="pInsp" accept="image/*" multiple style="display:none" onchange="addPhotos('pInsp','pgInsp')">
+        <button class="foto-btn" onclick="triggerFile('pInsp')">📷 Agregar fotos</button>
+        <div class="pgrid" id="pgInsp"></div>
+      </div>
+
+      <div class="brow">
+        <button class="btn bp bfw" onclick="saveInspeccion()">💾 Guardar y notificar</button>
+        <button class="btn bs bfw" onclick="previewInspReport()">📄 Vista previa informe</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="inspList" style="display:none">
+    <button class="btn bs bsm" style="margin-bottom:.75rem" onclick="showInspForm()">← Nueva inspección</button>
+    <div id="inspListContent"></div>
+  </div>
+</section>
+
+<!-- ═══════ CORRECCIONES ═══════ -->
+<section class="sec" id="tab-correcciones">
+  <div style="font-family:var(--font-h);font-size:.98rem;font-weight:700;margin-bottom:.25rem">Gestión de Correcciones</div>
+  <div style="font-size:.73rem;color:var(--text3);margin-bottom:.85rem">Hallazgos · Correcciones · Aprobaciones</div>
+  <div class="ptabs">
+    <div class="ptab on" onclick="showCorrTab('pend')">Pendientes</div>
+    <div class="ptab" onclick="showCorrTab('proc')">En proceso</div>
+    <div class="ptab" onclick="showCorrTab('aprob')">Aprobación</div>
+    <div class="ptab" onclick="showCorrTab('cerr')">Cerradas</div>
+  </div>
+  <div id="ctab-pend"><div id="corrPendList"></div></div>
+  <div id="ctab-proc" style="display:none"><div id="corrProcList"></div></div>
+  <div id="ctab-aprob" style="display:none"><div id="corrAprobList"></div></div>
+  <div id="ctab-cerr" style="display:none"><div id="corrCerrList"></div></div>
+</section>
+
+<!-- ═══════ INCIDENTES ═══════ -->
+<section class="sec" id="tab-incidentes">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.25rem">
+    <div><div style="font-family:var(--font-h);font-size:.98rem;font-weight:700">Reporte de Incidentes</div>
+    <div style="font-size:.73rem;color:var(--text3)">Registro · Seguimiento · Cierre</div></div>
+    <button class="btn bd bsm" onclick="showIncTab('nuevo')">+ Nuevo</button>
+  </div>
+  <div class="ptabs" style="margin-top:.75rem">
+    <div class="ptab on" onclick="showIncTab('nuevo')">Nuevo</div>
+    <div class="ptab" onclick="showIncTab('activos')">Activos</div>
+    <div class="ptab" onclick="showIncTab('cerrados')">Cerrados</div>
+  </div>
+
+  <div id="itab-nuevo">
+    <div class="card">
+      <label>Parque Eólico</label>
+      <select id="parqueInc" onchange="checkOtroParqueInc()">
+        <option value="PE Orosi">PE Orosi</option>
+        <option value="PE Miramar">PE Miramar</option>
+        <option value="PE La Perla">PE La Perla</option>
+        <option value="PE El Quijote">PE El Quijote</option>
+        <option value="otro">Otro (especificar)</option>
+      </select>
+      <div id="otroParqueIncDiv" style="display:none;margin-top:6px">
+        <input id="otroParqueInc" type="text" placeholder="Nombre del parque eólico">
+      </div>
+      <label>Tipo de incidente</label>
+      <select id="incTipo" onchange="updateIncForm()">
+        <option value="">— Seleccione tipo —</option>
+        <option value="derrame_hc">Derrame de Hidrocarburos</option>
+        <option value="derrame_agua">Derrame / Fuga de Agua</option>
+        <option value="incendio">Incendio Forestal / Amago</option>
+        <option value="fauna_aves">Incidente con Fauna — Aves</option>
+        <option value="fauna_terrestre">Incidente con Fauna — Terrestre</option>
+        <option value="fauna_marina">Incidente con Fauna — Marina</option>
+        <option value="residuos">Manejo inadecuado de residuos</option>
+        <option value="emision">Emisión atmosférica no planificada</option>
+        <option value="otro">Otro incidente ambiental</option>
+      </select>
+      <div id="subC" style="display:none"><label id="subLbl">Subtipo</label><select id="incSub"></select></div>
+      <div id="faunaC" style="display:none">
+        <label>Especie (nombre común)</label>
+        <div class="acw"><input id="fEsp" type="text" placeholder="Ej: Gavilán cola roja" oninput="ac(this,'fauna')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-fEsp"></div></div>
+        <label>Nombre científico (opcional)</label><input id="fCient" type="text" placeholder="Ej: Buteo jamaicensis">
+        <label>Estado del animal</label>
+        <select id="fEst"><option value="">— Estado —</option><option>Muerto</option><option>Herido grave</option><option>Herido leve</option><option>Desorientado</option><option>Vivo — liberado</option><option>Vivo — trasladado a SINAC</option><option>No evaluado</option></select>
+        <label>Causa probable</label>
+        <select id="fCausa"><option value="">— Causa —</option><option>Colisión con turbina (pala)</option><option>Colisión con línea de transmisión</option><option>Electrocución</option><option>Colisión con vehículo</option><option>Atrapado en estructura</option><option>Causa natural</option><option>Sin determinar</option></select>
+        <label>Identificador turbina / estructura</label>
+        <div class="acw"><input id="fEstruc" type="text" placeholder="Ej: T-07, LT-km3" oninput="ac(this,'estructuras')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-fEstruc"></div></div>
+      </div>
+      <label>Ubicación</label>
+      <select id="incUbic">
+        <option>Almacén General</option><option>Bodega Materiales Peligrosos</option><option>Bodega Residuos Peligrosos</option>
+        <option>Edificio O&M Orosi</option><option>Edificio O&M Alisios</option><option>Plataforma de Turbina</option>
+        <option>Área de Parqueo</option><option>Bodega Mantenimiento</option><option>Taller Mantenimiento</option>
+        <option>Colector Aéreo</option><option>Línea de Transmisión</option><option>Subestación Eléctrica</option>
+        <option>Caminos de acceso</option><option>Zona natural / amortiguamiento</option><option>Otra</option>
+      </select>
+      <label>Coordenadas GPS</label>
+      <div class="gps-row">
+        <div class="gps-val" id="gpsDisp">Sin ubicación GPS</div>
+        <button class="btn bs bsm" onclick="getGPS()">📍 GPS</button>
+      </div>
+      <input type="hidden" id="gpsLat"><input type="hidden" id="gpsLng">
+      <label>Fecha y hora del incidente</label><input id="incFecha" type="datetime-local">
+      <label>ID del reporte</label><input id="incID" type="text" readonly style="background:rgba(0,0,0,.3)">
+      <label>Responsable de atención</label>
+      <div class="acw"><input id="incResp" type="text" placeholder="Nombre" oninput="ac(this,'personas')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-incResp"></div></div>
+      <label>Email responsable</label>
+      <div class="acw"><input id="incEmail" type="email" placeholder="correo@empresa.com" oninput="ac(this,'emails')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-incEmail"></div></div>
+      <label>Descripción</label>
+      <textarea id="incDesc" placeholder="Qué ocurrió, circunstancias, materiales involucrados..."></textarea>
+      <label>Acciones correctivas inmediatas</label>
+      <textarea id="incAcciones" placeholder="Contención, notificación, rescate..."></textarea>
+      <label>Entidades notificadas</label>
+      <div class="acw"><input id="incNotif" type="text" placeholder="SINAC, SETENA, Gerencia..." oninput="ac(this,'entidades')" onblur="hideAc()" autocomplete="off"><div class="acl" id="ac-incNotif"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch">Fotografías del incidente</div>
+      <input type="file" id="pInc" accept="image/*" multiple style="display:none" onchange="addPhotos('pInc','pgInc')">
+      <button class="foto-btn" onclick="triggerFile('pInc')">📷 Agregar fotos</button>
+      <div class="pgrid" id="pgInc"></div>
+    </div>
+    <button class="btn bd bfw" onclick="saveIncidente()">⚠ Registrar y notificar</button>
+  </div>
+  <div id="itab-activos" style="display:none"><div id="incActivosList"></div></div>
+  <div id="itab-cerrados" style="display:none"><div id="incCerradosList"></div></div>
+</section>
+
+<!-- ═══════ INFORMES ═══════ -->
+<section class="sec" id="tab-informes">
+  <div style="font-family:var(--font-h);font-size:.98rem;font-weight:700;margin-bottom:.85rem">Informes y Reportes</div>
+  <div class="card cg">
+    <div class="ch">Informe mensual automático</div>
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.65rem">Próximo envío: <span id="nextSend" style="color:var(--g4);font-family:var(--font-m)">—</span></div>
+    <button class="btn bp" onclick="generateMonthlyReport()">📊 Generar ahora</button>
+  </div>
+  <div class="card">
+    <div class="ch">Generar informe específico</div>
+    <label>Período</label>
+    <select id="repPer"><option value="mes">Mes actual</option><option value="semana">Última semana</option><option value="todo">Todo el historial</option></select>
+    <label>Tipo</label>
+    <select id="repTipo"><option value="completo">Completo</option><option value="inspecciones">Solo inspecciones</option><option value="incidentes">Solo incidentes</option><option value="correcciones">Estado correcciones</option></select>
+    <div class="brow"><button class="btn bp" onclick="generateCustomReport()">📄 Generar</button></div>
+  </div>
+  <div class="card">
+    <div class="ch">Historial de informes guardados</div>
+    <div id="savedReportsList"><div class="empty"><div class="ico">📁</div><p>Guarde inspecciones para ver informes</p></div></div>
+  </div>
+</section>
+
+<!-- ═══════ CONFIG ═══════ -->
+<section class="sec" id="tab-config">
+  <div style="font-family:var(--font-h);font-size:.98rem;font-weight:700;margin-bottom:.85rem">Configuración</div>
+  <div class="ptabs">
+    <div class="ptab on" onclick="showCfgTab('correos')">Correos</div>
+    <div class="ptab" onclick="showCfgTab('drive')">Google Drive</div>
+    <div class="ptab" onclick="showCfgTab('bd')">Base de datos</div>
+    <div class="ptab" onclick="showCfgTab('export')">Exportar</div>
+  </div>
+
+  <!-- CORREOS -->
+  <div id="cfg-correos">
+    <div class="card cg">
+      <div class="ch">Lista distribución — informe mensual</div>
+      <div id="emailTagsMonth" style="margin-bottom:.65rem"></div>
+      <div style="display:flex;gap:8px">
+        <input id="newEmailMonth" type="email" placeholder="agregar@correo.com" style="flex:1">
+        <button class="btn bp bsm" onclick="addEmail()">+</button>
+      </div>
+    </div>
+    <div class="card cb">
+      <div class="ch">Microsoft 365 — Power Automate</div>
+      <div id="paStatusBar" style="display:flex;align-items:center;gap:8px;padding:.45rem .7rem;border-radius:var(--r-sm);background:rgba(0,0,0,.2);border:1px solid var(--border);margin-bottom:.65rem">
+        <div id="paStatusDot" style="width:8px;height:8px;border-radius:50%;background:var(--s3);flex-shrink:0"></div>
+        <div id="paStatusText" style="font-size:.76rem;color:var(--text3)">Sin configurar — abre Outlook al notificar</div>
+      </div>
+      <div id="paSetupWizard">
+        <div class="banner bnb" style="font-size:.76rem;line-height:1.55">Power Automate → Crear → Flujo instantáneo → Desencadenador: "Solicitud HTTP" → Guardar → copiar URL HTTP POST</div>
+        <label>URL de Power Automate (opcional)</label>
+        <input id="paUrl" type="url" placeholder="https://prod-xx.logic.azure.com/workflows/...">
+        <label>Nombre del remitente</label>
+        <input id="paName" type="text" placeholder="Inspecciones Ambientales Eólico">
+        <div class="brow">
+          <button class="btn bp" onclick="savePAConfig()">💾 Guardar</button>
+          <button class="btn bs bsm" onclick="testPA()">Probar</button>
+        </div>
+        <div id="paTestRes" style="font-size:.76rem;color:var(--text3);margin-top:.4rem"></div>
+      </div>
+      <div id="paCfgd" style="display:none">
+        <div class="banner bng">⚡ Power Automate activo — envío automático M365</div>
+        <div style="font-size:.7rem;color:var(--text3);font-family:var(--font-m);background:rgba(0,0,0,.2);padding:.4rem .6rem;border-radius:var(--r-sm);word-break:break-all;margin:.4rem 0" id="paUrlDisp"></div>
+        <div class="brow">
+          <button class="btn bs bsm" onclick="clearPA()">✗ Desconectar</button>
+          <button class="btn bs bsm" onclick="testPA()">Probar</button>
+        </div>
+        <div id="paTestRes2" style="font-size:.76rem;color:var(--text3);margin-top:.4rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOOGLE DRIVE -->
+  <div id="cfg-drive" style="display:none">
+
+    <!-- STATUS -->
+    <div id="driveStatusBar" style="display:flex;align-items:center;gap:8px;padding:.5rem .8rem;border-radius:var(--r-sm);background:rgba(0,0,0,.2);border:1px solid var(--border);margin-bottom:.75rem">
+      <div id="driveDot" style="width:9px;height:9px;border-radius:50%;background:var(--s3);flex-shrink:0"></div>
+      <div id="driveText" style="font-size:.76rem;color:var(--text3)">Sin conectar — datos guardados solo en este dispositivo</div>
+    </div>
+
+    <!-- INSTRUCCIONES -->
+    <div class="card cb">
+      <div class="ch">Configurar Google Sheets como base de datos</div>
+      <div style="font-size:.8rem;color:var(--text2);line-height:1.65;margin-bottom:.85rem">
+        Los datos se guardan en <strong>su propia cuenta de Google Sheets</strong>, sin APIs ni configuraciones técnicas. Solo necesita hacer esto <strong>una vez desde una PC</strong>.
+      </div>
+
+      <div class="pain">
+        <div class="panum">1</div>
+        <div>Abra <a href="https://sheets.google.com" target="_blank" style="color:var(--b3)">sheets.google.com</a> → cree una hoja nueva → nómbrela <span class="cchip">InspeccionesAmbientales_DB</span></div>
+      </div>
+      <div class="pain">
+        <div class="panum">2</div>
+        <div>En esa hoja vaya a <strong>Extensiones → Apps Script</strong></div>
+      </div>
+      <div class="pain">
+        <div class="panum">3</div>
+        <div>Borre todo el código que aparece y pegue el código que descarga con el botón de abajo</div>
+      </div>
+      <div class="pain">
+        <div class="panum">4</div>
+        <div>Haga clic en <strong>Implementar → Nueva implementación</strong> → tipo: <strong>Aplicación web</strong> → "Quién puede acceder": <strong>Cualquiera</strong> → <strong>Implementar</strong></div>
+      </div>
+      <div class="pain">
+        <div class="panum">5</div>
+        <div>Copie la <strong>URL de la aplicación web</strong> que aparece y péguela abajo</div>
+      </div>
+
+      <div class="brow" style="margin-top:.75rem;margin-bottom:.85rem">
+        <button class="btn bp" onclick="downloadAppsScript()">⬇ Descargar código Apps Script</button>
+      </div>
+
+      <label>URL de la aplicación web (Apps Script)</label>
+      <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/...../exec" style="font-size:.74rem;font-family:var(--font-m)">
+      <div class="brow" style="margin-top:.75rem">
+        <button class="btn bp" onclick="saveGASConfig()">💾 Guardar y conectar</button>
+        <button class="btn bs bsm" onclick="testGAS()">Probar</button>
+      </div>
+      <div id="gasTestRes" style="font-size:.76rem;color:var(--text3);margin-top:.4rem"></div>
+    </div>
+
+    <!-- CONNECTED -->
+    <div id="driveConnectedCard" style="display:none">
+      <div class="card cg">
+        <div class="ch">Google Sheets conectado ✓</div>
+        <p style="font-size:.8rem;color:var(--text2);margin-bottom:.65rem">Cada inspección, corrección e incidente se guarda automáticamente en su hoja de Google Sheets. El punto verde en la cabecera indica sincronización activa.</p>
+        <div style="font-size:.72rem;color:var(--text3);font-family:var(--font-m);background:rgba(0,0,0,.2);padding:.4rem .6rem;border-radius:var(--r-sm);word-break:break-all;margin-bottom:.65rem" id="gasUrlDisp"></div>
+        <div class="brow">
+          <button class="btn bp" onclick="syncAllToDrive()">🔄 Sincronizar ahora</button>
+          <button class="btn bs bsm" onclick="clearGAS()">✗ Desconectar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV FALLBACK -->
+    <div class="card ca">
+      <div class="ch">Respaldo CSV — siempre disponible</div>
+      <div style="font-size:.78rem;color:var(--text2);margin-bottom:.65rem">Sin necesidad de configuración — descargue los datos en cualquier momento.</div>
+      <div class="brow">
+        <button class="btn bs bsm" onclick="exportCSV('inspecciones')">Inspecciones</button>
+        <button class="btn bs bsm" onclick="exportCSV('correcciones')">Correcciones</button>
+        <button class="btn bs bsm" onclick="exportCSV('incidentes')">Incidentes</button>
+        <button class="btn ba bfw" onclick="exportAll()">📦 Descargar todo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BASE DE DATOS -->
+  <div id="cfg-bd" style="display:none">
+    <div class="card cg">
+      <div class="ch">Base de datos inteligente</div>
+      <p style="font-size:.8rem;color:var(--text2);margin-bottom:.75rem">El sistema aprende automáticamente de cada dato ingresado.</p>
+      <div class="ptabs">
+        <div class="ptab on" onclick="showDbTab('personas')">Personas</div>
+        <div class="ptab" onclick="showDbTab('emails')">Emails</div>
+        <div class="ptab" onclick="showDbTab('fauna')">Fauna</div>
+        <div class="ptab" onclick="showDbTab('estructuras')">Estructuras</div>
+        <div class="ptab" onclick="showDbTab('entidades')">Entidades</div>
+      </div>
+      <div id="db-personas"><div id="dbPersList"></div><div style="display:flex;gap:8px;margin-top:.5rem"><input id="newPers" type="text" placeholder="Nombre completo" style="flex:1"><button class="btn bp bsm" onclick="addDbItem('personas','newPers')">+</button></div></div>
+      <div id="db-emails" style="display:none"><div id="dbEmailsList"></div><div style="display:flex;gap:8px;margin-top:.5rem"><input id="newEmail" type="email" placeholder="correo@empresa.com" style="flex:1"><button class="btn bp bsm" onclick="addDbItem('emails','newEmail')">+</button></div></div>
+      <div id="db-fauna" style="display:none"><div id="dbFaunaList"></div><div style="display:flex;gap:8px;margin-top:.5rem"><input id="newFauna" type="text" placeholder="Nombre común especie" style="flex:1"><button class="btn bp bsm" onclick="addDbItem('fauna','newFauna')">+</button></div></div>
+      <div id="db-estructuras" style="display:none"><div id="dbEstrucList"></div><div style="display:flex;gap:8px;margin-top:.5rem"><input id="newEstruc" type="text" placeholder="Ej: T-01, LT-km5" style="flex:1"><button class="btn bp bsm" onclick="addDbItem('estructuras','newEstruc')">+</button></div></div>
+      <div id="db-entidades" style="display:none"><div id="dbEntidList"></div><div style="display:flex;gap:8px;margin-top:.5rem"><input id="newEntid" type="text" placeholder="Ej: SINAC, SETENA" style="flex:1"><button class="btn bp bsm" onclick="addDbItem('entidades','newEntid')">+</button></div></div>
+    </div>
+  </div>
+
+  <!-- EXPORTAR -->
+  <div id="cfg-export" style="display:none">
+    <div class="card">
+      <div class="ch">Exportar e importar datos</div>
+      <div style="font-size:.8rem;color:var(--text2);margin-bottom:.65rem" id="cfgStats"></div>
+      <div class="brow">
+        <button class="btn bp" onclick="exportJSON()">⬇ JSON completo</button>
+        <button class="btn bs" onclick="exportAllHTML()">📄 Todos los informes</button>
+      </div>
+      <hr>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)">
+      <button class="foto-btn" style="margin-top:.5rem" onclick="triggerFile('importFile')">📂 Importar archivo JSON</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ MODALS ═══════ -->
+<div class="mov" id="reportModal">
+  <div class="modal">
+    <div class="mhnd"></div>
+    <div class="mtit" id="mTitle">Informe</div>
+    <div id="mContent" style="font-size:.8rem;line-height:1.65;color:var(--text2)"></div>
+    <div class="brow" style="margin-top:1rem">
+      <button class="btn bp bfw" onclick="downloadReport()">⬇ Descargar / Imprimir</button>
+      <button class="btn bs bfw" onclick="closeModal('reportModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="mov" id="corrModal">
+  <div class="modal">
+    <div class="mhnd"></div>
+    <div class="mtit" id="cmTitle">Gestionar Corrección</div>
+    <div id="cmContent"></div>
+    <div class="brow" id="cmBtns" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+<div class="mov" id="emailModal">
+  <div class="modal">
+    <div class="mhnd"></div>
+    <div class="mtit" id="emTitle">📧 Notificación</div>
+    <div id="emPABadge" style="display:none" class="banner bng">⚡ Enviando por Power Automate...</div>
+    <div style="font-size:.82rem;color:var(--text2);margin-bottom:.65rem">Toque el botón para abrir Outlook/Gmail con el mensaje listo.</div>
+    <button class="btn bp bfw" onclick="openMailto()" style="font-size:.95rem;padding:.8rem">✉ Abrir en correo</button>
+    <hr>
+    <div id="emPreview" style="background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:var(--r-sm);padding:.7rem;font-size:.73rem;color:var(--text2);max-height:180px;overflow-y:auto;white-space:pre-wrap;font-family:var(--font-m)"></div>
+    <div class="brow" style="margin-top:.75rem">
+      <button class="btn bs" onclick="copyEmail()">📋 Copiar</button>
+      <button class="btn bs" onclick="closeModal('emailModal')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="mov" id="incModal">
+  <div class="modal">
+    <div class="mhnd"></div>
+    <div class="mtit" id="incDetTitle">Incidente</div>
+    <div id="incDetContent"></div>
+    <div class="brow" id="incDetBtns" style="margin-top:1rem"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const SK='inspAmb_v10';
+const DRIVE_FNAME='InspeccionesAmbientales_DB.json';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
+
+let D={
+  inspecciones:[],incidentes:[],correcciones:[],emails_month:[],
+  db:{
+    personas:[],emails:[],
+    fauna:['Gavilán cola roja','Águila pescadora','Gavilán blanco','Lechuza','Venado cola blanca','Pizote','Mapache','Perezoso bayo','Iguana verde','Boa constrictor','Rana verde','Murciélago'],
+    estructuras:['T-01','T-02','T-03','T-04','T-05','T-06','T-07','T-08','T-09','T-10','LT-km1','LT-km2','LT-km3','LT-km5','CA-01'],
+    entidades:['SINAC','SETENA','MINAE','MINSA','CONAVI','Gerencia de Proyecto','Seguros']
+  },
+  config:{gasUrl:'',paUrl:'',paName:'',emailService:'mailto'}
+};
+let scores={}, charts={};
+let gapiReady=false,gapiIniting=false,tokenClient=null;
+let _eTo='',_eSub='',_eBody='';
+let currentReport='';
+
+// ── LOCAL ────────────────────────────────────────────────
+function loadLocal(){try{const s=localStorage.getItem(SK);if(s){D=JSON.parse(s);driveFileId=D.config?.driveFileId||'';}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(SK,JSON.stringify(D));}catch(e){}}
+function save(){saveLocal();saveToDrive();updateDashboard();updateSavedReports();updateCfgStats();}
+
+// ── SYNC DOT ─────────────────────────────────────────────
+function setSyncDot(state){
+  const d=document.getElementById('sdot');if(!d)return;
+  const m={ok:['var(--g3)','0 0 6px var(--g3)'],syncing:['var(--a2)','none'],error:['var(--r3)','none']};
+  const[bg,sh]=m[state]||m.error;
+  d.style.cssText=`width:8px;height:8px;border-radius:50%;background:${bg};box-shadow:${sh};cursor:pointer`;
+}
+
+// ═══════════════════════════════════════
+// CHECKLISTS
+// ═══════════════════════════════════════
+const AREAS={
+  almacen:{name:'Almacén General',items:[
+    {id:'a1',l:'Área limpia y ordenada',r:'Ley 8839 / D.36093-S'},
+    {id:'a2',l:'Residuos clasificados y etiquetados correctamente',r:'D.36093-S Art.38'},
+    {id:'a3',l:'Señalización ambiental visible',r:'ISO 14001 A.8.2'},
+    {id:'a4',l:'Extintores vigentes y accesibles',r:'NFPA 10'},
+    {id:'a5',l:'Sin derrames o manchas en piso',r:'Ley 7554 Art.99'},
+    {id:'a6',l:'Materiales peligrosos separados de no peligrosos',r:'D.37788'},
+    {id:'a7',l:'Registro de entradas/salidas al día',r:'ISO 14001 A.7.5'},
+    {id:'a8',l:'Iluminación adecuada — eficiente',r:'GRI 302'},
+    {id:'a9',l:'Sin animales o plagas presentes',r:'BMP ambiental'},
+    {id:'a10',l:'Procedimiento de emergencia visible',r:'ISO 14001 A.8.2'},
+    {id:'a11',l:'Productos ordenados — estantes sin sobrecarga',r:'BMP almacén'},
+    {id:'a12',l:'Sin productos vencidos o en mal estado',r:'BMP SGA'},
+  ]},
+  bodega_peligrosos:{name:'Bodega Materiales Peligrosos',items:[
+    {id:'bp1',l:'Hojas de seguridad (SDS/MSDS) accesibles y actualizadas',r:'D.37788 Art.12'},
+    {id:'bp2',l:'Ventilación natural o forzada funcionando',r:'D.37788'},
+    {id:'bp3',l:'Almacenamiento en estantes o pallets (sin suelo)',r:'D.37788 Art.18'},
+    {id:'bp4',l:'Contenedores íntegros, cerrados y etiquetados',r:'D.37788 Art.20'},
+    {id:'bp5',l:'Inventario de materiales peligrosos actualizado',r:'ISO 14001 A.8.1'},
+    {id:'bp6',l:'Bandeja de contención presente y sin derrames',r:'D.37788 / BMP'},
+    {id:'bp7',l:'Acceso restringido y señalizado',r:'D.37788 Art.25'},
+    {id:'bp8',l:'Kit de derrames disponible y completo',r:'Plan Contingencia SGA'},
+    {id:'bp9',l:'Temperatura adecuada según SDS',r:'D.37788'},
+    {id:'bp10',l:'Compatibilidad química verificada en almacenamiento',r:'NFPA 704'},
+    {id:'bp11',l:'Sin productos con fecha de vencimiento expirada',r:'BMP SGA'},
+    {id:'bp12',l:'Personal que accede conoce procedimiento de emergencia',r:'ISO 14001 A.8.2'},
+  ]},
+  bodega_residuos:{name:'Bodega Residuos Peligrosos',items:[
+    {id:'br1',l:'Residuos clasificados: aceites, filtros, baterías, electrónicos',r:'Ley 8839 Art.35'},
+    {id:'br2',l:'Etiquetas de identificación en todos los contenedores',r:'D.37567'},
+    {id:'br3',l:'Registro de generación de residuos peligrosos actualizado',r:'D.37567 Art.11'},
+    {id:'br4',l:'Gestor autorizado contratado (certificado MINSA)',r:'Ley 8839 Art.47'},
+    {id:'br5',l:'Área impermeable — sin riesgo de lixiviados',r:'D.37567 Art.8'},
+    {id:'br6',l:'Tiempo de almacenamiento no excede 6 meses',r:'Ley 8839'},
+    {id:'br7',l:'Sin mezcla de residuos peligrosos con ordinarios',r:'D.37567'},
+    {id:'br8',l:'Señalización de riesgo y emergencia presente',r:'ISO 14001 A.8.2'},
+    {id:'br9',l:'Ventilación funcionando',r:'D.37567'},
+    {id:'br10',l:'Manifiesto de transporte disponible',r:'D.37567 Art.15'},
+  ]},
+  edif_orosi:{name:'Edificio O&M Orosi',items:[
+    {id:'oo1',l:'Separación correcta de residuos (papel, plástico, orgánico, peligroso)',r:'Ley 8839'},
+    {id:'oo2',l:'Consumo energético monitoreado (medidores)',r:'GRI 302-1'},
+    {id:'oo3',l:'Consumo de agua monitoreado',r:'GRI 303-1'},
+    {id:'oo4',l:'Dispositivos de ahorro de agua instalados',r:'BMP SGA'},
+    {id:'oo5',l:'Limpieza con productos biodegradables',r:'BMP ambiental'},
+    {id:'oo6',l:'Manejo adecuado de residuos de comedor',r:'Ley 8839'},
+    {id:'oo7',l:'Documentación ambiental actualizada y visible',r:'ISO 14001 A.7.5'},
+    {id:'oo8',l:'Sin fugas de agua visibles',r:'GRI 303'},
+    {id:'oo9',l:'Climatización eficiente — sin fugas de refrigerante',r:'Ley 7554'},
+    {id:'oo10',l:'Personal conoce procedimientos de emergencia',r:'ISO 14001 A.8.2'},
+  ]},
+  edif_alisios:{name:'Edificio O&M Alisios',items:[
+    {id:'oa1',l:'Separación correcta de residuos',r:'Ley 8839'},
+    {id:'oa2',l:'Consumo energético monitoreado',r:'GRI 302-1'},
+    {id:'oa3',l:'Consumo de agua monitoreado',r:'GRI 303-1'},
+    {id:'oa4',l:'Registros ambientales al día',r:'ISO 14001 A.9.1'},
+    {id:'oa5',l:'Sin derrames o contaminación visible',r:'Ley 7554'},
+    {id:'oa6',l:'Iluminación LED o eficiente',r:'BMP energía'},
+    {id:'oa7',l:'Equipos eléctricos en buen estado',r:'GRI 302'},
+    {id:'oa8',l:'Área exterior libre de residuos sólidos',r:'Ley 8839'},
+    {id:'oa9',l:'Jardinería sin agroquímicos prohibidos',r:'Ley 7664'},
+    {id:'oa10',l:'Señalización de emergencia visible',r:'ISO 14001 A.8.2'},
+  ]},
+  plataformas:{name:'Plataformas de Turbina',items:[
+    {id:'pt1',l:'Sin derrames de aceite lubricante o hidráulico',r:'Ley 7554 / D.37788'},
+    {id:'pt2',l:'Bandeja de contención limpia e íntegra',r:'BMP derrames'},
+    {id:'pt3',l:'Residuos de mantenimiento retirados de la plataforma',r:'Ley 8839'},
+    {id:'pt4',l:'Sin daño a vegetación en área de acceso',r:'Ley 7554 Art.35'},
+    {id:'pt5',l:'Rutas de acceso sin erosión significativa',r:'SETENA C-EOLICO'},
+    {id:'pt6',l:'Sin aves muertas o heridas en base de turbina',r:'SINAC / Ley 7317'},
+    {id:'pt7',l:'Lubricantes almacenados en contenedores cerrados',r:'D.37788'},
+    {id:'pt8',l:'Identificación de turbina visible',r:'BMP operación'},
+    {id:'pt9',l:'Sin erosión en base de plataforma',r:'EIA aprobado'},
+    {id:'pt10',l:'Sin animales atrapados en estructuras',r:'Ley 7317'},
+    {id:'pt11',l:'Acceso a plataforma libre de obstáculos y residuos',r:'BMP SGA'},
+  ]},
+  parqueo:{name:'Área de Parqueo',items:[
+    {id:'pk1',l:'Sin manchas de aceite o hidrocarburos en suelo',r:'Ley 7554 / D.37788'},
+    {id:'pk2',l:'Trampa de grasas funcional',r:'Ley 5395 LGSS'},
+    {id:'pk3',l:'Residuos en contenedores designados',r:'Ley 8839'},
+    {id:'pk4',l:'Sin vehículos con fugas visibles estacionados',r:'D.37788'},
+    {id:'pk5',l:'Señalización ambiental presente',r:'ISO 14001 A.8.2'},
+    {id:'pk6',l:'Vegetación perimetral en buen estado',r:'BMP ambiental'},
+    {id:'pk7',l:'Sin residuos sólidos dispersos',r:'Ley 8839'},
+    {id:'pk8',l:'Zona de lavado de vehículos con trampa de grasas',r:'Ley 5395'},
+  ]},
+  bodega_mant:{name:'Bodega Mantenimiento',items:[
+    {id:'bm1',l:'Herramientas ordenadas y almacenadas correctamente',r:'ISO 14001 A.8.1'},
+    {id:'bm2',l:'Lubricantes y aceites en contenedores cerrados',r:'D.37788'},
+    {id:'bm3',l:'Sin mezcla de residuos peligrosos con no peligrosos',r:'Ley 8839'},
+    {id:'bm4',l:'Área limpia — sin derrames en piso',r:'BMP ambiental'},
+    {id:'bm5',l:'Ventilación adecuada — sin vapores tóxicos',r:'D.37788'},
+    {id:'bm6',l:'Extintores vigentes',r:'NFPA 10'},
+    {id:'bm7',l:'Inventario de consumibles actualizado',r:'ISO 14001 A.9.1'},
+    {id:'bm8',l:'Material absorbente disponible para derrames',r:'Plan Contingencia SGA'},
+  ]},
+  taller_mant:{name:'Taller Mantenimiento',items:[
+    {id:'tm1',l:'Piso con área de contención o trampa de grasas',r:'D.37788 / Ley 5395'},
+    {id:'tm2',l:'Aceites usados en bidones cerrados y etiquetados',r:'D.37567 Art.20'},
+    {id:'tm3',l:'Sin quema de residuos en el sitio',r:'Ley 7554 Art.50'},
+    {id:'tm4',l:'Emisiones de equipos dentro de parámetros (D.30221)',r:'D.30221-MINAE'},
+    {id:'tm5',l:'Ruido dentro de límites permitidos (< 75 dB)',r:'D.28718 Ruido'},
+    {id:'tm6',l:'Trapos y estopas contaminadas en contenedor específico',r:'D.37567'},
+    {id:'tm7',l:'Soldadura con extracción de humos',r:'BMP / D.28718'},
+    {id:'tm8',l:'Residuos metálicos separados para reciclaje',r:'Ley 8839'},
+    {id:'tm9',l:'Lavado de piezas en sistema cerrado',r:'Ley 5395'},
+    {id:'tm10',l:'SDS de todos los productos químicos accesibles',r:'D.37788 Art.12'},
+  ]},
+  colector:{name:'Colector Aéreo',items:[
+    {id:'ca1',l:'Sin aves muertas o heridas en estructuras',r:'Ley 7317 SINAC'},
+    {id:'ca2',l:'Vegetación dentro de servidumbre autorizada',r:'EIA aprobado SETENA'},
+    {id:'ca3',l:'Sin erosión en taludes o bases de torres',r:'SETENA'},
+    {id:'ca4',l:'Nidos no activos removidos según protocolo SINAC',r:'Ley 7317 Art.7'},
+    {id:'ca5',l:'Accesos a torres limpios — sin residuos',r:'BMP ambiental'},
+    {id:'ca6',l:'Dispositivos anticolisión instalados',r:'BMP aves / GRI 304'},
+    {id:'ca7',l:'Balizas de visibilidad para aves instaladas',r:'Medidas EIA'},
+    {id:'ca8',l:'Sin derrames por mantenimiento en bases de torres',r:'Ley 7554'},
+  ]},
+  linea_trans:{name:'Línea de Transmisión',items:[
+    {id:'lt1',l:'Servidumbre libre de construcciones no autorizadas',r:'EIA / Ley 7593'},
+    {id:'lt2',l:'Vegetación controlada en faja de seguridad',r:'EIA aprobado'},
+    {id:'lt3',l:'Sin fauna afectada visible en recorrido',r:'Ley 7317'},
+    {id:'lt4',l:'Sin erosión en servidumbre',r:'SETENA'},
+    {id:'lt5',l:'Dispositivos anticolisión instalados',r:'Medidas EIA / GRI 304'},
+    {id:'lt6',l:'Riberas de cuerpos de agua protegidas',r:'Ley 7554 / Ley 7779'},
+    {id:'lt7',l:'Sin quema de vegetación en servidumbre',r:'Ley 7554 Art.50'},
+    {id:'lt8',l:'Registro de monitoreo de fauna actualizado',r:'GRI 304-3'},
+    {id:'lt9',l:'Torres identificadas y señalizadas',r:'BMP operación'},
+    {id:'lt10',l:'Sin residuos sólidos en faja de servidumbre',r:'Ley 8839'},
+  ]},
+  subestacion:{name:'Subestación Eléctrica',items:[
+    {id:'se1',l:'Bandeja de contención de aceite dieléctrico íntegra',r:'D.37788 / Ley 7554'},
+    {id:'se2',l:'Sin fugas de aceite dieléctrico visibles',r:'D.37788 Art.20'},
+    {id:'se3',l:'Trampa de grasas / separador de hidrocarburos funcional',r:'Ley 5395 LGSS'},
+    {id:'se4',l:'Extintores tipo C vigentes y accesibles',r:'NFPA 10'},
+    {id:'se5',l:'Sin residuos sólidos dentro del área cercada',r:'Ley 8839'},
+    {id:'se6',l:'Señalización de peligro eléctrico y ambiental',r:'ISO 14001 A.8.2'},
+    {id:'se7',l:'Área perimetral sin vegetación que amenace cercado',r:'EIA / BMP'},
+    {id:'se8',l:'Sin aves nidificando en estructuras energizadas',r:'Ley 7317 / SINAC'},
+    {id:'se9',l:'Drenajes pluviales limpios y funcionales',r:'Ley 5395'},
+    {id:'se10',l:'Registro de mantenimiento preventivo al día',r:'ISO 14001 A.9.1'},
+  ]},
+  caminos:{name:'Caminos de Acceso / Vías Internas',items:[
+    {id:'cv1',l:'Caminos sin erosión severa ni canalización de agua',r:'SETENA C-EOLICO'},
+    {id:'cv2',l:'Cunetas y alcantarillas limpias y funcionales',r:'EIA aprobado'},
+    {id:'cv3',l:'Sin derrames de combustible o lubricante en vía',r:'Ley 7554 / D.37788'},
+    {id:'cv4',l:'Vegetación de taludes estabilizada',r:'SETENA'},
+    {id:'cv5',l:'Sin disposición ilegal de residuos en bordes',r:'Ley 8839'},
+    {id:'cv6',l:'Paso de fauna (alcantarillas) funcional y libre',r:'Medidas EIA / Ley 7317'},
+    {id:'cv7',l:'Señalización ambiental visible',r:'BMP / EIA'},
+    {id:'cv8',l:'Sin invasión de cauces de agua por sedimentos',r:'Ley 7554 / Ley 7779'},
+    {id:'cv9',l:'Barreras de control de sedimentos en puntos críticos',r:'SETENA'},
+    {id:'cv10',l:'Vehículos no estacionados sobre vegetación',r:'BMP ambiental'},
+  ]},
+  zona_natural:{name:'Zona Amortiguamiento / Área Natural',items:[
+    {id:'zn1',l:'Sin actividades no autorizadas en zona de protección',r:'Ley 7554 / EIA'},
+    {id:'zn2',l:'Sin residuos sólidos dispersos en área natural',r:'Ley 8839'},
+    {id:'zn3',l:'Sin signos de caza o extracción de fauna',r:'Ley 7317 Art.2'},
+    {id:'zn4',l:'Sin incendios activos o rastros recientes de quema',r:'Ley 7554 Art.50'},
+    {id:'zn5',l:'Cuerpos de agua sin contaminación visible',r:'Ley 7554 / GRI 303'},
+    {id:'zn6',l:'Sin especies exóticas invasoras en expansión notoria',r:'Ley 7317 / SINAC'},
+    {id:'zn7',l:'Monitoreo de fauna registrado y actualizado',r:'GRI 304-1 / EIA'},
+    {id:'zn8',l:'Áreas de nidificación conocidas sin perturbación',r:'Ley 7317 Art.7'},
+    {id:'zn9',l:'Sin corta de árboles no autorizada',r:'Ley 7575 Forestal'},
+    {id:'zn10',l:'Letreros de área protegida en buen estado',r:'SINAC / EIA'},
+  ]},
+  obras_civiles:{name:'Obras Civiles / Plataformas en Construcción',items:[
+    {id:'oc1',l:'Plan de manejo ambiental de obras visible y aplicado',r:'SETENA / EIA'},
+    {id:'oc2',l:'Residuos de construcción clasificados y contenidos',r:'Ley 8839 / D.36093'},
+    {id:'oc3',l:'Sin derrames de concreto, aceite o combustible',r:'Ley 7554 / D.37788'},
+    {id:'oc4',l:'Barreras de sedimentos activas en perímetro de obra',r:'SETENA'},
+    {id:'oc5',l:'Área de lavado de equipo con trampa de sedimentos',r:'Ley 5395 / SETENA'},
+    {id:'oc6',l:'Sin afectación de cobertura vegetal fuera del área autorizada',r:'EIA / Ley 7554'},
+    {id:'oc7',l:'Combustibles almacenados con contención secundaria',r:'D.37788'},
+    {id:'oc8',l:'Personal de obra con inducción ambiental documentada',r:'ISO 14001 A.7.2'},
+    {id:'oc9',l:'Bitácora ambiental de obra actualizada',r:'SETENA / EIA'},
+    {id:'oc10',l:'Sin afectación de nacientes, quebradas o ríos',r:'Ley 7554 / Ley 7779'},
+  ]},
+  personal_campo:{name:'Personal en Campo',items:[
+    {id:'pc1',l:'Porta EPP completo para la actividad que realiza',r:'RTCR / SGA'},
+    {id:'pc2',l:'Conoce el procedimiento de manejo de residuos',r:'Ley 8839 / ISO 14001'},
+    {id:'pc3',l:'No deposita residuos fuera de los contenedores',r:'Ley 8839'},
+    {id:'pc4',l:'Conoce qué hacer ante un derrame en su área',r:'Plan Contingencia SGA'},
+    {id:'pc5',l:'No realiza quema de residuos o vegetación',r:'Ley 7554 Art.50'},
+    {id:'pc6',l:'No vierte sustancias al suelo, drenajes o cuerpos de agua',r:'Ley 5395 / Ley 7554'},
+    {id:'pc7',l:'Conoce las especies protegidas del área del proyecto',r:'Ley 7317 / SINAC'},
+    {id:'pc8',l:'Reporta hallazgos de fauna afectada inmediatamente',r:'Ley 7317 / SGA'},
+    {id:'pc9',l:'Vehículo que opera sin fugas visibles',r:'D.37788'},
+    {id:'pc10',l:'Ha recibido capacitación ambiental documentada en el año',r:'ISO 14001 A.7.2'},
+  ]}
+};
+
+const INC_SUBS={
+  derrame_hc:['Aceite lubricante (turbina)','Aceite hidráulico','Combustible diesel','Aceite de transformador','Grasa lubricante','Aceite de engranajes','Otro hidrocarburo'],
+  derrame_agua:['Agua pluvial contaminada','Agua de proceso','Agua con detergente','Líquido de batería','Agua de lavado de equipos','Otro'],
+  incendio:['Amago — sofocado','Incendio forestal activo','Incendio controlado','Incendio en estructura','Humo de quema vecina','Otro'],
+  fauna_aves:['Rapaz (gavilán, halcón, águila)','Ave acuática','Golondrina / Vencejo','Loro / Perico','Tucán','Ave nocturna','Quetzal / Cotinga','Ave migratoria','Especie no identificada','Otra'],
+  fauna_terrestre:['Mamífero (venado, pizote)','Reptil (serpiente, iguana)','Anfibio (rana, sapo)','Murciélago','Felino silvestre','Perezoso','Otro'],
+  fauna_marina:['Tortuga','Cocodrilo / Caimán','Pez de río','Otro'],
+  residuos:['Mezcla peligrosos/ordinarios','Disposición ilegal en campo','Desbordamiento de contenedor','Transporte inadecuado','Otro'],
+  emision:['Gases de combustión','Polvo fugitivo','Vapores químicos','Gases refrigerantes','Otro'],
+  otro:['Contaminación de agua','Daño a vegetación','Actividad en área restringida','Otro']
+};
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+window.onload=()=>{
+  loadLocal();
+  const now=new Date();
+  document.getElementById('dbadge').textContent=now.toLocaleDateString('es-CR',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('fechaInsp').value=now.toISOString().slice(0,16);
+  document.getElementById('incFecha').value=now.toISOString().slice(0,16);
+  document.getElementById('incID').value=genIncID();
+  const pi=document.getElementById('parqueInc');if(pi)pi.value='PE Orosi';
+  const oi=document.getElementById('otroParqueIncDiv');if(oi)oi.style.display='none';
+  document.getElementById('nextSend').textContent=new Date(now.getFullYear(),now.getMonth()+1,1).toLocaleDateString('es-CR',{day:'2-digit',month:'long',year:'numeric'});
+  setSyncDot('ok');
+  updateDashboard();renderCorrList();renderIncLists();updateSavedReports();updateCfgStats();renderDbLists();renderEmailTags();
+  updatePAStatus();
+  if(D.config.gasUrl) updateDriveUI(true); else updateDriveUI(false);
+  if(D.config.gasUrl) loadFromDrive().then(ok=>{if(ok){updateDashboard();renderCorrList();renderIncLists();updateSavedReports();renderDbLists();}});
+};
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showTab(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nav-t').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+id)?.classList.add('on');
+  const idx={dashboard:0,inspeccion:1,correcciones:2,incidentes:3,informes:4,config:5};
+  if(idx[id]!==undefined)document.querySelectorAll('.nav-t')[idx[id]]?.classList.add('on');
+  if(id==='dashboard')updateDashboard();
+  if(id==='correcciones')renderCorrList();
+}
+function showCorrTab(id){
+  ['pend','proc','aprob','cerr'].forEach(t=>{
+    document.getElementById('ctab-'+t).style.display=t===id?'block':'none';
+  });
+  document.querySelectorAll('#tab-correcciones .ptab').forEach((t,i)=>{
+    t.classList.toggle('on',['pend','proc','aprob','cerr'][i]===id);
+  });
+  renderCorrList();
+}
+function showIncTab(id){
+  ['nuevo','activos','cerrados'].forEach(t=>{document.getElementById('itab-'+t).style.display=t===id?'block':'none';});
+  document.querySelectorAll('#tab-incidentes .ptab').forEach((t,i)=>{t.classList.toggle('on',['nuevo','activos','cerrados'][i]===id);});
+  if(id==='activos')renderIncList('activos');
+  if(id==='cerrados')renderIncList('cerrados');
+}
+function showCfgTab(id){
+  ['correos','drive','bd','export'].forEach(t=>{document.getElementById('cfg-'+t).style.display=t===id?'block':'none';});
+  document.querySelectorAll('#tab-config .ptab').forEach((t,i)=>{t.classList.toggle('on',['correos','drive','bd','export'][i]===id);});
+}
+function showDbTab(id){
+  ['personas','emails','fauna','estructuras','entidades'].forEach(t=>{document.getElementById('db-'+t).style.display=t===id?'block':'none';});
+  document.querySelectorAll('#cfg-bd .ptab').forEach((t,i)=>{t.classList.toggle('on',['personas','emails','fauna','estructuras','entidades'][i]===id);});
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function showInspList(){document.getElementById('inspForm').style.display='none';document.getElementById('inspList').style.display='block';renderInspList();}
+function showInspForm(){document.getElementById('inspList').style.display='none';document.getElementById('inspForm').style.display='block';}
+
+// ═══════════════════════════════════════
+// AUTOCOMPLETE
+// ═══════════════════════════════════════
+let acT;
+function ac(input,cat){
+  clearTimeout(acT);
+  const lid='ac-'+input.id,list=document.getElementById(lid);if(!list)return;
+  const val=input.value.toLowerCase().trim();
+  if(val.length<1){list.style.display='none';return;}
+  const matches=(D.db[cat]||[]).filter(i=>i.toLowerCase().includes(val)).slice(0,6);
+  if(!matches.length){list.style.display='none';return;}
+  list.innerHTML=matches.map(m=>`<div class="aci" onmousedown="selAc('${input.id}','${m.replace(/'/g,"\\'")}',event)">${m}</div>`).join('');
+  list.style.display='block';
+}
+function selAc(id,val,e){e.preventDefault();document.getElementById(id).value=val;const l=document.getElementById('ac-'+id);if(l)l.style.display='none';}
+function hideAc(){acT=setTimeout(()=>document.querySelectorAll('.acl').forEach(l=>l.style.display='none'),200);}
+function learn(id,cat){const v=document.getElementById(id)?.value?.trim();if(v&&v.length>1&&!(D.db[cat]||[]).includes(v)){if(!D.db[cat])D.db[cat]=[];D.db[cat].push(v);}}
+
+// ═══════════════════════════════════════
+// CHECKLIST
+// ═══════════════════════════════════════
+function loadChecklist(){
+  const val=document.getElementById('areaSelect').value;
+  if(!val){document.getElementById('clWrap').style.display='none';return;}
+  const area=AREAS[val];
+  document.getElementById('clTitle').textContent=area.name+' — Lista de Verificación';
+  scores={};
+  document.getElementById('clItems').innerHTML=area.items.map(item=>`
+    <div class="sci">
+      <div class="scl">${item.l}<small>${item.r}</small></div>
+      <div class="scbs">
+        <button class="scb" id="sb-${item.id}-0" onclick="setScore('${item.id}',0)" title="No Conforme">✗</button>
+        <button class="scb" id="sb-${item.id}-1" onclick="setScore('${item.id}',1)" title="Parcial">⚠</button>
+        <button class="scb" id="sb-${item.id}-2" onclick="setScore('${item.id}',2)" title="Conforme">✓</button>
+        <button class="scb" id="sb-${item.id}-na" onclick="setScore('${item.id}','na')" title="No aplica" style="font-size:.6rem;font-weight:700">N/A</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('clWrap').style.display='block';
+  updateSiteScore();
+}
+function setScore(id,val){
+  scores[id]=val;
+  [0,1,2].forEach(v=>{const b=document.getElementById(`sb-${id}-${v}`);if(b)b.className='scb'+(v===val?` s${v}`:'');});
+  const bna=document.getElementById(`sb-${id}-na`);if(bna)bna.className='scb'+(val==='na'?' sna':'');
+  updateSiteScore();
+}
+function updateSiteScore(){
+  const area=AREAS[document.getElementById('areaSelect').value];if(!area)return;
+  const appl=area.items.filter(i=>scores[i.id]!=='na');
+  const total=appl.length*2;
+  const scored=appl.reduce((a,i)=>a+(typeof scores[i.id]==='number'?scores[i.id]:0),0);
+  const yes=appl.filter(i=>scores[i.id]===2).length;
+  const no=appl.filter(i=>scores[i.id]===0).length;
+  const na=area.items.filter(i=>scores[i.id]==='na').length;
+  const pct=total>0?Math.round(scored/total*100):100;
+  document.getElementById('sPct').textContent=pct+'%';
+  document.getElementById('sYes').textContent=yes;
+  document.getElementById('sNo').textContent=no;
+  document.getElementById('sNA').textContent=na;
+  document.getElementById('sPctBar').style.width=pct+'%';
+  document.getElementById('sPctBar').style.background=pct>=80?'var(--g3)':pct>=50?'var(--a2)':'var(--r2)';
+}
+
+// ═══════════════════════════════════════
+// SAVE INSPECTION
+// ═══════════════════════════════════════
+function saveInspeccion(){
+  const area=document.getElementById('areaSelect').value;
+  if(!area){alert('Seleccione un área');return;}
+  const inspector=document.getElementById('inspector').value.trim();
+  if(!inspector){alert('Ingrese el nombre del inspector');return;}
+  const areaData=AREAS[area];
+  const appl=areaData.items.filter(i=>scores[i.id]!=='na');
+  const total=appl.length*2;
+  const scored=appl.reduce((a,i)=>a+(typeof scores[i.id]==='number'?scores[i.id]:0),0);
+  const pct=total>0?Math.round(scored/total*100):100;
+  const noConf=appl.filter(i=>scores[i.id]===0||scores[i.id]===1);
+  learn('inspector','personas');learn('respCorr','personas');learn('emailCorr','emails');
+  const parqueVal=document.getElementById('parqueInsp').value;
+  const parque=parqueVal==='otro'?document.getElementById('otroParqueInsp').value.trim()||'Otro':parqueVal;
+  const photos=Array.from(document.querySelectorAll('#pgInsp .pthumb img')).map(img=>img.src).slice(0,8);
+  const insp={
+    id:Date.now(),area,areaName:areaData.name,parque,
+    inspector,respCorr:document.getElementById('respCorr').value,
+    emailCorr:document.getElementById('emailCorr').value,
+    fecha:document.getElementById('fechaInsp').value,
+    fechaLimite:document.getElementById('fechaLimite').value,
+    clima:document.getElementById('climaInsp').value,
+    scores:{...scores},pct,obs:document.getElementById('obsInsp').value,
+    status:noConf.length>0?'abierta':'cerrada',hallazgos:noConf.length,
+    naCount:areaData.items.length-appl.length,photos,
+    timestamp:new Date().toISOString()
+  };
+  D.inspecciones.unshift(insp);
+  noConf.forEach(item=>{
+    D.correcciones.push({
+      id:`CORR-${Date.now()}-${item.id}`,inspId:insp.id,areaName:areaData.name,
+      hallazgo:item.l,ref:item.r,estado:scores[item.id]===0?'no_conforme':'parcial',
+      responsable:insp.respCorr,emailResp:insp.emailCorr,inspector,
+      fechaHallazgo:insp.fecha,fechaLimite:insp.fechaLimite||'',
+      status:'pendiente',descripcionCorr:'',evidencias:[],
+      historial:[{fecha:new Date().toISOString(),accion:'Hallazgo registrado',usuario:inspector}]
+    });
+  });
+  save();
+  if(insp.emailCorr&&noConf.length>0){
+    const body=`Estimado/a ${insp.respCorr||''},\n\nSe identificaron ${noConf.length} hallazgo(s) en la inspección del área ${areaData.name} realizada el ${insp.fecha?.slice(0,10)}:\n\n${noConf.map((h,i)=>`${i+1}. ${h.l}\n   Estado: ${scores[h.id]===0?'No Conforme':'Parcial'} | Ref: ${h.r}`).join('\n\n')}\n\nCumplimiento general: ${pct}%${insp.fechaLimite?`\nFecha límite: ${insp.fechaLimite}`:''}\n\nInspector: ${inspector}\n---\nInspecciones Ambientales · Eólico Orosi–Alisios · ISO 14001:2015`;
+    // Embed inspection report in email
+    const reporteHTML = buildInspHTML(insp, areaData, insp.scores, insp.obs, []);
+    const bodyConInforme = body + '\n\n' + '='.repeat(50) + '\nINFORME COMPLETO DE INSPECCIÓN\n' + '='.repeat(50) + '\n' + stripHTML(reporteHTML);
+    showEmailModal(`[Inspecciones] Hallazgos en ${areaData.name}`,insp.emailCorr,bodyConInforme);
+  } else {
+    showToast(`✓ Inspección guardada — ${areaData.name} — ${pct}%`);
+  }
+  renderCorrList();
+}
+
+// ═══════════════════════════════════════
+// CORRECTIONS
+// ═══════════════════════════════════════
+function plazoHtml(c){
+  if(!c.fechaLimite||c.status==='cerrada')return'';
+  const dias=Math.ceil((new Date(c.fechaLimite)-new Date())/(864e5));
+  const col=dias<0?'var(--r3)':dias<=3?'var(--a3)':'var(--g4)';
+  const lbl=dias<0?`Vencido ${Math.abs(dias)}d`:dias===0?'Hoy':`${dias}d`;
+  return `<span style="color:${col};font-family:var(--font-m);font-size:.67rem;margin-left:4px">⏱${lbl}</span>`;
+}
+
+function corrItemHtml(c){
+  const bg=c.status==='cerrada'?'rgba(29,158,117,.15)':c.status==='pendiente_aprobacion'?'rgba(55,138,221,.15)':c.status==='en_proceso'?'rgba(186,117,23,.15)':'rgba(163,45,45,.15)';
+  const ico=c.status==='cerrada'?'✓':c.status==='pendiente_aprobacion'?'👁':c.status==='en_proceso'?'🔧':'⚠';
+  const chipCls=c.status==='cerrada'?'cg2':c.status==='pendiente_aprobacion'?'cb2':c.status==='en_proceso'?'ca2':'cr2';
+  const stLbl={pendiente:'Pendiente',en_proceso:'En proceso',pendiente_aprobacion:'Para aprobar',cerrada:'Cerrada'}[c.status]||c.status;
+  const sid=c.id.replace(/'/g,"\\'");
+  return `<div class="wfi" onclick="openCorrModal('${sid}')">
+    <div class="wfic" style="background:${bg}">${ico}</div>
+    <div class="wfin">
+      <div class="t">${c.hallazgo}</div>
+      <div class="m">${c.areaName} · ${c.fechaHallazgo?.slice(0,10)||'—'}${plazoHtml(c)}</div>
+      <div class="m">Resp: <strong style="color:var(--text2)">${c.responsable||'Sin asignar'}</strong> · <span style="color:${c.estado==='no_conforme'?'var(--r3)':'var(--a3)'}">●</span> ${c.estado==='no_conforme'?'No conforme':'Parcial'}</div>
+    </div>
+    <span class="chip ${chipCls}" style="flex-shrink:0">${stLbl}</span>
+  </div>`;
+}
+
+function renderCorrList(){
+  const map={corrPendList:['pendiente'],corrProcList:['en_proceso'],corrAprobList:['pendiente_aprobacion'],corrCerrList:['cerrada']};
+  Object.entries(map).forEach(([id,statusKeys])=>{
+    const cont=document.getElementById(id);if(!cont)return;
+    const items=D.correcciones.filter(c=>statusKeys.includes(c.status));
+    cont.innerHTML=items.length?items.map(corrItemHtml).join(''):'<div class="empty"><div class="ico">✓</div><p>Sin correcciones</p></div>';
+  });
+  const pa=D.correcciones.filter(c=>c.status==='pendiente_aprobacion');
+  const pac=document.getElementById('pendApprCount');if(pac)pac.textContent=pa.length;
+  const pal=document.getElementById('pendApprList');
+  if(pal)pal.innerHTML=pa.length?pa.slice(0,3).map(c=>`<div class="wfi" onclick="showTab('correcciones');showCorrTab('aprob')"><div class="wfic" style="background:rgba(55,138,221,.15)">👁</div><div class="wfin"><div class="t">${c.hallazgo}</div><div class="m">${c.areaName} · ${c.responsable||'—'}${plazoHtml(c)}</div></div><span class="chip cb2">aprobar</span></div>`).join(''):'<div class="empty"><div class="ico">📋</div><p>Sin correcciones para aprobar</p></div>';
+}
+
+function openCorrModal(id){
+  const c=D.correcciones.find(x=>x.id===id);if(!c)return;
+  document.getElementById('cmTitle').textContent='Corrección';
+  const steps=['Hallazgo','En proceso','Enviada','Aprobado'];
+  const si={pendiente:0,en_proceso:1,pendiente_aprobacion:2,cerrada:3};
+  const cur=si[c.status]||0;
+  const stepsHtml=`<div class="steps">${steps.map((s,i)=>`<div class="step ${i<cur?'done':i===cur?'active':''}"><div class="sdot2">${i<cur?'✓':i+1}</div><div class="slbl">${s}</div></div>`).join('')}</div>`;
+  const hist=c.historial.map(h=>`<div class="tli"><div class="tld ${h.accion.includes('RECHAZ')?'r':''}"></div><div class="tlc"><div class="t">${h.accion}</div><div class="m">${h.fecha?.slice(0,16).replace('T',' ')} · ${h.usuario||'—'}</div></div></div>`).join('');
+  const canEdit=c.status==='pendiente'||c.status==='en_proceso';
+  const canAppr=c.status==='pendiente_aprobacion';
+  document.getElementById('cmContent').innerHTML=`
+    ${stepsHtml}
+    <div class="card cr" style="margin-bottom:.5rem">
+      <div class="ch">Hallazgo</div>
+      <div style="font-size:.86rem;font-weight:500;color:var(--text)">${c.hallazgo}</div>
+      <div style="font-size:.7rem;color:var(--text3);margin-top:3px">${c.ref} · ${c.areaName} · ${c.fechaHallazgo?.slice(0,10)||'—'}</div>
+      ${c.fechaLimite?`<div style="margin-top:5px">${plazoHtml(c)}</div>`:''}
+      <div style="margin-top:.4rem"><span class="chip ${c.estado==='no_conforme'?'cr2':'ca2'}">${c.estado==='no_conforme'?'No Conforme':'Parcial'}</span></div>
+    </div>
+    <div class="card ${canEdit?'ca':canAppr?'cb':'cg'}">
+      <div class="ch">Acción correctiva</div>
+      <label>Responsable</label>
+      <input id="cResp" type="text" value="${c.responsable||''}" placeholder="Nombre" ${canAppr?'readonly':''}>
+      <label>Fecha límite</label>
+      <input id="cLimite" type="date" value="${c.fechaLimite||''}" ${canAppr?'readonly':''}>
+      <label>Descripción de la corrección realizada</label>
+      <textarea id="cDesc" placeholder="Describa la acción correctiva tomada..." ${canAppr?'readonly':''}>${c.descripcionCorr||''}</textarea>
+      ${canEdit?`<input type="file" id="corrEvid" accept="image/*,application/pdf" multiple style="display:none" onchange="addPhotos('corrEvid','corrEvidGrid')"><button class="foto-btn" style="margin-top:.65rem" onclick="triggerFile('corrEvid')">📎 Agregar evidencia</button><div class="pgrid" id="corrEvidGrid" style="margin-top:8px"></div>`:''}
+    </div>
+    <div class="card"><div class="ch">Historial</div>${hist}</div>`;
+  const btns=document.getElementById('cmBtns');btns.innerHTML='';
+  if(canEdit){
+    btns.innerHTML+=`<button class="btn ba bfw" onclick="updateCorr('${id}','en_proceso')">🔧 Guardar avance</button>`;
+    btns.innerHTML+=`<button class="btn bb bfw" onclick="updateCorr('${id}','pendiente_aprobacion')">📤 Enviar para aprobación</button>`;
+  }
+  if(canAppr){
+    btns.innerHTML+=`<div class="banner bnb bfw" style="margin-bottom:.4rem">👁 Corrección lista para su aprobación</div>`;
+    btns.innerHTML+=`<button class="btn bp bfw" onclick="approveCorr('${id}')">✅ Aprobar y cerrar</button>`;
+    btns.innerHTML+=`<button class="btn bd bfw" onclick="rejectCorr('${id}')">↩ Rechazar</button>`;
+  }
+  if(c.status==='cerrada')btns.innerHTML+=`<div class="banner bng bfw">✓ Cerrada el ${c.fechaCierre?.slice(0,10)||'—'}</div>`;
+  btns.innerHTML+=`<button class="btn bs bfw" onclick="closeModal('corrModal')">Cerrar</button>`;
+  document.getElementById('corrModal').classList.add('open');
+}
+
+function updateCorr(id,status){
+  const c=D.correcciones.find(x=>x.id===id);if(!c)return;
+  const desc=document.getElementById('cDesc')?.value||'';
+  const resp=document.getElementById('cResp')?.value||c.responsable;
+  const limite=document.getElementById('cLimite')?.value||c.fechaLimite;
+  if(status==='pendiente_aprobacion'&&!desc.trim()){alert('Describa la corrección antes de enviar');return;}
+  c.descripcionCorr=desc;c.responsable=resp;c.fechaLimite=limite;c.status=status;
+  c.historial.push({fecha:new Date().toISOString(),accion:status==='pendiente_aprobacion'?`Enviada para aprobación por ${resp}`:`Avance guardado por ${resp}`,usuario:resp});
+  if(status==='pendiente_aprobacion'){
+    const insp=D.inspecciones.find(i=>i.id===c.inspId);
+    const body=`Estimado/a ${insp?.inspector||'Inspector'},\n\nEl hallazgo "${c.hallazgo}" en el área ${c.areaName} ha sido corregido por ${resp} y está listo para su aprobación.\n\nDescripción: ${desc}\n\nID: ${c.id}\n---\nInspecciones Ambientales · Eólico Orosi–Alisios`;
+    save();renderCorrList();closeModal('corrModal');
+    showEmailModal(`[Inspecciones] Corrección lista para aprobar`,insp?.emailCorr||'inspector',body);
+  } else {save();renderCorrList();closeModal('corrModal');showToast('✓ Avance guardado');}
+}
+
+function approveCorr(id){
+  const c=D.correcciones.find(x=>x.id===id);if(!c)return;
+  c.status='cerrada';c.fechaCierre=new Date().toISOString();
+  c.historial.push({fecha:new Date().toISOString(),accion:'APROBADA por inspector',usuario:'Inspector'});
+  const inspCorrs=D.correcciones.filter(x=>x.inspId===c.inspId);
+  if(inspCorrs.every(x=>x.status==='cerrada')){const i=D.inspecciones.find(x=>x.id===c.inspId);if(i)i.status='cerrada';}
+  const body=`Estimado/a ${c.responsable||''},\n\nLa corrección del hallazgo "${c.hallazgo}" ha sido APROBADA.\n\nFecha de aprobación: ${new Date().toLocaleDateString('es-CR')}\n\n${'='.repeat(50)}\nDETALLE DE LA CORRECCIÓN\n${'='.repeat(50)}\nID: ${c.id}\nÁrea: ${c.areaName}\nHallazgo: ${c.hallazgo}\nReferencia legal: ${c.ref}\nResponsable: ${c.responsable||'—'}\nDescripción de la corrección: ${c.descripcionCorr||'—'}\nFecha del hallazgo: ${c.fechaHallazgo?.slice(0,10)||'—'}\nFecha de cierre: ${new Date().toLocaleDateString('es-CR')}\n${'='.repeat(50)}\n---\nInspecciones Ambientales · Eólico Orosi–Alisios · ISO 14001:2015`;
+  save();renderCorrList();closeModal('corrModal');
+  showEmailModal('[Inspecciones] Corrección aprobada ✅',c.emailResp||'responsable',body);
+}
+function rejectCorr(id){
+  const c=D.correcciones.find(x=>x.id===id);if(!c)return;
+  c.status='en_proceso';
+  c.historial.push({fecha:new Date().toISOString(),accion:'RECHAZADA — devuelta para revisión',usuario:'Inspector'});
+  save();renderCorrList();closeModal('corrModal');showToast('Corrección devuelta para revisión','error');
+}
+
+// ═══════════════════════════════════════
+// INCIDENTS
+// ═══════════════════════════════════════
+function genIncID(){return `INC-${new Date().getFullYear()}-${String(D.incidentes.length+1).padStart(3,'0')}`;}
+function updateIncForm(){
+  const t=document.getElementById('incTipo').value;
+  const sc=document.getElementById('subC'),fc=document.getElementById('faunaC');
+  if(!t){sc.style.display='none';fc.style.display='none';return;}
+  const subs=INC_SUBS[t];
+  if(subs){
+    document.getElementById('incSub').innerHTML=subs.map(s=>`<option>${s}</option>`).join('');
+    document.getElementById('subLbl').textContent={derrame_hc:'Tipo de hidrocarburo',derrame_agua:'Tipo de efluente',incendio:'Tipo de evento',fauna_aves:'Tipo de ave',fauna_terrestre:'Tipo de animal',fauna_marina:'Tipo de animal',residuos:'Tipo de problema',emision:'Tipo de emisión',otro:'Detalle'}[t]||'Subtipo';
+    sc.style.display='block';
+  }
+  fc.style.display=t.startsWith('fauna')?'block':'none';
+}
+function getGPS(){
+  if(!navigator.geolocation){alert('GPS no disponible');return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    const lat=p.coords.latitude.toFixed(6),lng=p.coords.longitude.toFixed(6);
+    document.getElementById('gpsLat').value=lat;document.getElementById('gpsLng').value=lng;
+    document.getElementById('gpsDisp').textContent=`${lat}° N, ${lng}° W`;
+  },e=>alert('No se pudo obtener GPS: '+e.message));
+}
+function saveIncidente(){
+  const tipo=document.getElementById('incTipo').value;if(!tipo){alert('Seleccione el tipo');return;}
+  learn('incResp','personas');learn('incEmail','emails');learn('incNotif','entidades');learn('fEsp','fauna');learn('fEstruc','estructuras');
+  const parqueIncVal=document.getElementById('parqueInc').value;
+  const parqueInc=parqueIncVal==='otro'?document.getElementById('otroParqueInc').value.trim()||'Otro':parqueIncVal;
+  const photos=Array.from(document.querySelectorAll('#pgInc .pthumb img')).map(img=>img.src).slice(0,8);
+  const inc={
+    id:document.getElementById('incID').value,tipo,parque:parqueInc,
+    subtipo:document.getElementById('incSub')?.value||'',
+    ubicacion:document.getElementById('incUbic').value,
+    lat:document.getElementById('gpsLat').value,lng:document.getElementById('gpsLng').value,
+    fecha:document.getElementById('incFecha').value,
+    resp:document.getElementById('incResp').value,emailResp:document.getElementById('incEmail').value,
+    desc:document.getElementById('incDesc').value,acciones:document.getElementById('incAcciones').value,
+    notif:document.getElementById('incNotif').value,
+    fEspecie:document.getElementById('fEsp')?.value||'',fCientifico:document.getElementById('fCient')?.value||'',
+    fEstado:document.getElementById('fEst')?.value||'',fCausa:document.getElementById('fCausa')?.value||'',
+    fEstructura:document.getElementById('fEstruc')?.value||'',
+    status:'activo',photos,historial:[{fecha:new Date().toISOString(),accion:'Incidente registrado',usuario:'Sistema'}],
+    timestamp:new Date().toISOString()
+  };
+  D.incidentes.unshift(inc);save();
+  document.getElementById('incID').value=genIncID();
+  const pi=document.getElementById('parqueInc');if(pi)pi.value='PE Orosi';
+  const oi=document.getElementById('otroParqueIncDiv');if(oi)oi.style.display='none';
+  if(inc.emailResp){
+    const tl={derrame_hc:'Derrame de Hidrocarburos',derrame_agua:'Derrame/Fuga Agua',incendio:'Incendio Forestal',fauna_aves:'Incidente Aves',fauna_terrestre:'Incidente Fauna Terrestre',fauna_marina:'Incidente Fauna Marina',residuos:'Manejo de Residuos',emision:'Emisión Atmosférica',otro:'Incidente Ambiental'};
+    const body=`Estimado/a ${inc.resp||''},\n\nSe ha registrado un incidente que requiere su atención:\n\nTipo: ${tl[inc.tipo]||inc.tipo} — ${inc.subtipo}\nUbicación: ${inc.ubicacion}\nFecha: ${inc.fecha}\nID: ${inc.id}${inc.lat?`\nGPS: ${inc.lat}° N, ${inc.lng}° W`:''}\n\nDescripción: ${inc.desc}\nAcciones tomadas: ${inc.acciones||'—'}\n\nEntidades notificadas: ${inc.notif||'—'}\n---\nInspecciones Ambientales · Eólico Orosi–Alisios · ISO 14001:2015`;
+    // Build and embed incident report summary in email
+    const incResumen = [
+      '='.repeat(50),
+      'DETALLE DEL INCIDENTE',
+      '='.repeat(50),
+      'ID: ' + inc.id,
+      'Tipo: ' + (tl[inc.tipo]||inc.tipo) + (inc.subtipo ? ' — ' + inc.subtipo : ''),
+      'Parque: ' + (inc.parque||'—'),
+      'Ubicación: ' + inc.ubicacion,
+      inc.lat ? 'GPS: ' + inc.lat + '° N, ' + inc.lng + '° W' : '',
+      'Fecha: ' + inc.fecha,
+      '',
+      'DESCRIPCIÓN:',
+      inc.desc||'—',
+      '',
+      'ACCIONES TOMADAS:',
+      inc.acciones||'—',
+      '',
+      'ENTIDADES NOTIFICADAS: ' + (inc.notif||'—'),
+      inc.fEspecie ? 'ESPECIE: ' + inc.fEspecie + (inc.fCientifico?' ('+inc.fCientifico+')':'') : '',
+      inc.fEstado ? 'ESTADO ANIMAL: ' + inc.fEstado : '',
+      inc.fCausa  ? 'CAUSA: ' + inc.fCausa : '',
+      '='.repeat(50),
+      'Nota legal: Incidentes con fauna → notificar SINAC (Ley 7317)',
+      'Derrames → según Plan de Contingencia SGA y Ley 7554',
+    ].filter(Boolean).join('\n');
+    showEmailModal(`[Incidente ${inc.id}] ${tl[inc.tipo]||inc.tipo}`,inc.emailResp,body+'\n\n'+incResumen);
+  } else showToast(`✓ Incidente ${inc.id} registrado`);
+}
+function renderIncLists(){renderIncList('activos');renderIncList('cerrados');}
+function renderIncList(status){
+  const items=D.incidentes.filter(i=>i.status===(status==='activos'?'activo':'cerrado'));
+  const cont=document.getElementById('inc'+status.charAt(0).toUpperCase()+status.slice(1)+'List');if(!cont)return;
+  const icons={derrame_hc:'🛢',derrame_agua:'💧',incendio:'🔥',fauna_aves:'🦅',fauna_terrestre:'🦊',fauna_marina:'🐢',residuos:'♻',emision:'💨',otro:'⚠'};
+  if(!items.length){cont.innerHTML='<div class="empty"><div class="ico">📋</div><p>Sin incidentes</p></div>';return;}
+  cont.innerHTML=items.map(inc=>`<div class="wfi" onclick="openIncModal('${inc.id}')">
+    <div class="wfic" style="background:rgba(163,45,45,.12)">${icons[inc.tipo]||'⚠'}</div>
+    <div class="wfin"><div class="t">${inc.id} — ${inc.subtipo||inc.tipo}</div>
+    <div class="m">${inc.ubicacion} · ${inc.fecha?.slice(0,10)||'—'}</div></div>
+    <span class="chip ${inc.status==='activo'?'cr2':'cg2'}">${inc.status}</span>
+  </div>`).join('');
+}
+function openIncModal(id){
+  const inc=D.incidentes.find(x=>x.id===id);if(!inc)return;
+  const icons={derrame_hc:'🛢',derrame_agua:'💧',incendio:'🔥',fauna_aves:'🦅',fauna_terrestre:'🦊',fauna_marina:'🐢'};
+  const fh=inc.tipo?.startsWith('fauna')?`<div class="card" style="margin-bottom:.5rem"><div class="ch">Fauna</div><div style="font-size:.8rem;color:var(--text2);line-height:1.8"><b>Especie:</b> ${inc.fEspecie||'—'} ${inc.fCientifico?'('+inc.fCientifico+')':''}<br><b>Estado:</b> ${inc.fEstado||'—'}<br><b>Causa:</b> ${inc.fCausa||'—'}<br><b>Estructura:</b> ${inc.fEstructura||'—'}</div></div>`:'';
+  const photosHtml=inc.photos?.length?`<div class="pgrid">${inc.photos.map(p=>`<div class="pthumb"><img src="${p}"></div>`).join('')}</div>`:'';
+  document.getElementById('incDetTitle').textContent='Incidente — '+inc.id;
+  document.getElementById('incDetContent').innerHTML=`
+    <div class="card" style="margin-bottom:.5rem">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:.5rem">
+        <span style="font-size:1.2rem">${icons[inc.tipo]||'⚠'}</span>
+        <div><div style="font-size:.86rem;font-weight:500">${inc.subtipo||inc.tipo}</div>
+        <div style="font-size:.7rem;color:var(--text3)">${inc.ubicacion} · ${inc.fecha?.slice(0,10)}</div></div>
+        <span class="chip ${inc.status==='activo'?'cr2':'cg2'}" style="margin-left:auto">${inc.status}</span>
+      </div>
+      ${inc.lat?`<div style="font-size:.72rem;font-family:var(--font-m);color:var(--text3)">📍 ${inc.lat}° N, ${inc.lng}° W</div>`:''}
+    </div>
+    ${fh}
+    <div class="card"><div class="ch">Descripción</div><div style="font-size:.82rem;color:var(--text2)">${inc.desc||'—'}</div>
+    <div class="ch" style="margin-top:.75rem">Acciones tomadas</div><div style="font-size:.82rem;color:var(--text2)">${inc.acciones||'—'}</div></div>
+    ${photosHtml}
+    ${inc.status==='activo'?`<div class="card ca"><div class="ch">Cerrar incidente</div><textarea id="incCloseNote" placeholder="Nota de cierre: acciones finales, resultado..."></textarea></div>`:''}`;
+  const btns=document.getElementById('incDetBtns');btns.innerHTML='';
+  if(inc.status==='activo')btns.innerHTML+=`<button class="btn bp bfw" onclick="closeIncident('${id}')">✓ Cerrar incidente</button>`;
+  btns.innerHTML+=`<button class="btn bs bfw" onclick="genIncReport('${id}')">📄 Generar informe</button>`;
+  btns.innerHTML+=`<button class="btn bs bfw" onclick="closeModal('incModal')">Cerrar</button>`;
+  document.getElementById('incModal').classList.add('open');
+}
+function closeIncident(id){
+  const inc=D.incidentes.find(x=>x.id===id);if(!inc)return;
+  inc.status='cerrado';inc.notaCierre=document.getElementById('incCloseNote')?.value||'';
+  inc.fechaCierre=new Date().toISOString();
+  inc.historial.push({fecha:new Date().toISOString(),accion:'Incidente CERRADO. '+inc.notaCierre,usuario:'Usuario'});
+  save();renderIncLists();closeModal('incModal');showToast(`✓ Incidente ${inc.id} cerrado`);
+}
+
+// ═══════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════
+function buildInspHTML(insp,areaData,sc,obs,photos){
+  const appl=areaData.items.filter(i=>sc[i.id]!=='na');
+  const total=appl.length*2;
+  const scored=appl.reduce((a,i)=>a+(typeof sc[i.id]==='number'?sc[i.id]:0),0);
+  const pct=total>0?Math.round(scored/total*100):100;
+  const nivel=pct>=80?'<span style="color:#085041;font-weight:700">ACEPTABLE</span>':pct>=50?'<span style="color:#BA7517;font-weight:700">EN PROCESO</span>':'<span style="color:#A32D2D;font-weight:700">CRÍTICO</span>';
+  const rows=areaData.items.map(item=>{
+    const s=sc[item.id];
+    const st=s==='na'?'<span style="color:#999">N/A</span>':s===2?'<span style="color:#085041">✓ Conforme</span>':s===1?'<span style="color:#BA7517">⚠ Parcial</span>':s===0?'<span style="color:#A32D2D">✗ No Conforme</span>':'<span style="color:#ccc">—</span>';
+    const bg=s===0?'#fff8f8':s===1?'#fffdf0':s==='na'?'#f8f8f8':'';
+    return `<tr style="background:${bg}"><td>${item.l}</td><td style="text-align:center">${st}</td><td style="text-align:center;font-family:monospace;font-size:11px">${s==='na'?'N/A':s!==undefined?s+'/2':'—'}</td><td style="font-size:11px;color:#888">${item.r}</td></tr>`;
+  }).join('');
+  const noConf=areaData.items.filter(i=>sc[i.id]===0||sc[i.id]===1);
+  const hallazgosHtml=noConf.length?`<h3>Hallazgos — correcciones requeridas</h3><table><tr><th>#</th><th>Criterio</th><th>Estado</th><th>Referencia</th></tr>${noConf.map((item,i)=>`<tr><td>${i+1}</td><td>${item.l}</td><td>${sc[item.id]===0?'No Conforme':'Parcial'}</td><td style="font-size:11px">${item.r}</td></tr>`).join('')}</table>`:'<p style="color:#085041">✓ No se identificaron hallazgos. Área en cumplimiento.</p>';
+  const photosHtml=photos?.length?`<h3>Evidencia fotográfica</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px">${photos.map((src,i)=>`<div><img src="${src}" style="width:100%;border-radius:5px;border:1px solid #ddd"><p style="font-size:10px;color:#999;margin:2px 0">Foto ${i+1}</p></div>`).join('')}</div>`:'';
+  const inspector=insp?.inspector||document.getElementById('inspector')?.value||'—';
+  const respCorr=insp?.respCorr||document.getElementById('respCorr')?.value||'—';
+  return `
+  <div style="border-bottom:3px solid #1D9E75;padding-bottom:10px;margin-bottom:14px">
+    <table style="width:100%;border:none"><tr>
+      <td style="border:none;padding:0">
+        <div style="font-size:17px;font-weight:700;color:#085041">Inspección Ambiental</div>
+        <div style="font-size:12px;color:#666">Proyecto Eólico Orosi–Alisios · Guanacaste, Costa Rica</div>
+        <div style="font-size:11px;color:#888">ISO 14001:2015 · Legislación Ambiental CR · GRI</div>
+      </td>
+      <td style="border:none;padding:0;text-align:right;font-size:11px;color:#999">
+        ${insp?.id?'ID: '+insp.id:''}<br>${new Date().toLocaleDateString('es-CR')}
+      </td>
+    </tr></table>
+  </div>
+  <h3>Datos generales</h3>
+  <table>
+    <tr><td style="width:40%"><b>Área inspeccionada</b></td><td>${areaData.name}</td></tr>
+    <tr><td><b>Inspector</b></td><td>${inspector}</td></tr>
+    <tr><td><b>Responsable correcciones</b></td><td>${respCorr}</td></tr>
+    <tr><td><b>Fecha y hora</b></td><td>${insp?.fecha||document.getElementById('fechaInsp')?.value||'—'}</td></tr>
+    <tr><td><b>Condición climática</b></td><td>${insp?.clima||document.getElementById('climaInsp')?.value||'—'}</td></tr>
+    ${insp?.fechaLimite?`<tr><td><b>Fecha límite correcciones</b></td><td>${insp.fechaLimite}</td></tr>`:''}
+  </table>
+  <h3>Resultado de cumplimiento</h3>
+  <table>
+    <tr><td><b>Puntaje</b></td><td style="font-family:monospace">${scored} / ${total} pts</td></tr>
+    <tr><td><b>Cumplimiento</b></td><td style="font-family:monospace;font-size:16px;font-weight:700">${pct}%</td></tr>
+    <tr><td><b>Nivel</b></td><td>${nivel}</td></tr>
+    <tr><td><b>Criterios conformes</b></td><td>${appl.filter(i=>sc[i.id]===2).length}</td></tr>
+    <tr><td><b>Criterios parciales</b></td><td>${appl.filter(i=>sc[i.id]===1).length}</td></tr>
+    <tr><td><b>Criterios no conformes</b></td><td>${appl.filter(i=>sc[i.id]===0).length}</td></tr>
+    <tr><td><b>No aplica (excluidos)</b></td><td>${areaData.items.length-appl.length}</td></tr>
+  </table>
+  <h3>Lista de verificación</h3>
+  <table><tr><th>Criterio</th><th>Estado</th><th>Pts</th><th>Referencia legal</th></tr>${rows}</table>
+  ${hallazgosHtml}
+  <h3>Observaciones</h3>
+  <p>${obs||insp?.obs||'Sin observaciones adicionales.'}</p>
+  ${photosHtml}
+  <hr style="margin:18px 0">
+  <table style="width:100%;border:none">
+    <tr>
+      <td style="border:none;width:45%;text-align:center">
+        <div style="border-top:1px solid #333;padding-top:5px;margin-top:40px;font-size:12px">
+          <b>${inspector}</b><br><span style="color:#777">Inspector Ambiental</span>
+        </div>
+      </td>
+      <td style="border:none;width:10%"></td>
+      <td style="border:none;width:45%;text-align:center">
+        <div style="border-top:1px solid #333;padding-top:5px;margin-top:40px;font-size:12px">
+          <b>${respCorr}</b><br><span style="color:#777">Responsable Correcciones</span>
+        </div>
+      </td>
+    </tr>
+  </table>
+  <p style="font-size:10px;color:#bbb;text-align:center;margin-top:14px">Generado: ${new Date().toLocaleString('es-CR')} · Inspecciones Ambientales · ISO 14001:2015</p>`;
+}
+
+function previewInspReport(){
+  const area=document.getElementById('areaSelect').value;if(!area){alert('Complete la inspección');return;}
+  const photos=Array.from(document.querySelectorAll('#pgInsp .pthumb img')).map(img=>img.src);
+  const html=buildInspHTML(null,AREAS[area],scores,document.getElementById('obsInsp').value,photos);
+  showReportModal('Inspección — '+AREAS[area].name,html);
+}
+function previewSavedInsp(id){
+  const i=D.inspecciones.find(x=>x.id===id);if(!i)return;
+  const area=AREAS[i.area];if(!area)return;
+  showReportModal('Inspección — '+area.name,buildInspHTML(i,area,i.scores,i.obs,i.photos||[]));
+}
+function genIncReport(id){
+  const inc=D.incidentes.find(x=>x.id===id);if(!inc)return;
+  const tl={derrame_hc:'Derrame de Hidrocarburos',derrame_agua:'Derrame/Fuga Agua',incendio:'Incendio Forestal',fauna_aves:'Incidente Aves',fauna_terrestre:'Incidente Fauna Terrestre',fauna_marina:'Incidente Fauna Marina',residuos:'Manejo de Residuos',emision:'Emisión Atmosférica',otro:'Incidente Ambiental'};
+  const fh=inc.tipo?.startsWith('fauna')?`<h3>Información de fauna</h3><table><tr><td>Especie</td><td>${inc.fEspecie||'—'} ${inc.fCientifico?'('+inc.fCientifico+')':''}</td></tr><tr><td>Estado</td><td>${inc.fEstado||'—'}</td></tr><tr><td>Causa</td><td>${inc.fCausa||'—'}</td></tr><tr><td>Estructura</td><td>${inc.fEstructura||'—'}</td></tr></table>`:'';
+  const ph=inc.photos?.length?`<h3>Evidencia fotográfica</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px">${inc.photos.map((s,i)=>`<div><img src="${s}" style="width:100%;border-radius:5px;border:1px solid #ddd"><p style="font-size:10px;color:#999">Foto ${i+1}</p></div>`).join('')}</div>`:'';
+  const html=`
+  <div style="border-bottom:3px solid #A32D2D;padding-bottom:10px;margin-bottom:14px">
+    <div style="font-size:17px;font-weight:700;color:#A32D2D">Reporte de Incidente Ambiental</div>
+    <div style="font-size:12px;color:#666">Proyecto Eólico Orosi–Alisios · Guanacaste, Costa Rica</div>
+  </div>
+  <table>
+    <tr><td><b>ID</b></td><td style="font-family:monospace">${inc.id}</td></tr>
+    <tr><td><b>Tipo</b></td><td>${tl[inc.tipo]||inc.tipo}</td></tr>
+    <tr><td><b>Subtipo</b></td><td>${inc.subtipo||'—'}</td></tr>
+    <tr><td><b>Ubicación</b></td><td>${inc.ubicacion}</td></tr>
+    <tr><td><b>GPS</b></td><td>${inc.lat?inc.lat+'° N, '+inc.lng+'° W':'No disponible'}</td></tr>
+    <tr><td><b>Fecha y hora</b></td><td>${inc.fecha}</td></tr>
+    <tr><td><b>Estado</b></td><td>${inc.status}</td></tr>
+  </table>
+  ${fh}
+  <h3>Descripción</h3><p>${inc.desc||'—'}</p>
+  <h3>Acciones correctivas inmediatas</h3><p>${inc.acciones||'—'}</p>
+  <h3>Entidades notificadas</h3><p>${inc.notif||'—'}</p>
+  ${inc.notaCierre?'<h3>Nota de cierre</h3><p>'+inc.notaCierre+'</p>':''}
+  ${ph}
+  <hr style="margin:16px 0">
+  <p style="font-size:11px;color:#888"><b>Nota legal:</b> Incidentes con fauna → notificar SINAC (Ley 7317). Derrames → según Plan de Contingencia SGA y Ley 7554.</p>
+  <p style="font-size:10px;color:#bbb;margin-top:10px">Generado: ${new Date().toLocaleString('es-CR')} · Inspecciones Ambientales · ISO 14001:2015</p>`;
+  closeModal('incModal');showReportModal('Incidente — '+inc.id,html);
+}
+function showReportModal(title,html){
+  currentReport=html;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mContent').innerHTML=html;
+  document.getElementById('reportModal').classList.add('open');
+}
+function downloadReport(){
+  if(currentReport) dlHTML(currentReport,'Informe_'+Date.now()+'.html');
+}
+function dlHTML(content,filename){
+  const full=`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${filename}</title><style>body{font-family:Arial,sans-serif;max-width:820px;margin:20px auto;padding:16px;font-size:14px;line-height:1.6;color:#1a1a18}h1,h2,h3{color:#085041;border-bottom:1.5px solid #1D9E75;padding-bottom:5px}table{width:100%;border-collapse:collapse;margin:8px 0}td,th{padding:5px 8px;border:1px solid #ddd;font-size:13px}th{background:#E1F5EE;font-weight:600}hr{border:none;border-top:1px solid #eee;margin:14px 0}.printbtn{background:#1D9E75;color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:14px;cursor:pointer;margin-bottom:14px;width:100%}@media print{.printbtn{display:none}}</style></head><body><button class="printbtn" onclick="window.print()">🖨 Imprimir / Guardar como PDF</button>${content}</body></html>`;
+  try{const blob=new Blob([full],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);}catch(e){}
+  const win=window.open('','_blank');if(win){win.document.write(full);win.document.close();}
+}
+
+function generateMonthlyReport(){
+  const now=new Date();const month=now.toLocaleDateString('es-CR',{month:'long',year:'numeric'});
+  const inspM=D.inspecciones.filter(i=>i.fecha?.slice(0,7)===now.toISOString().slice(0,7));
+  const incM=D.incidentes.filter(i=>i.timestamp?.slice(0,7)===now.toISOString().slice(0,7));
+  const avgPct=inspM.length?Math.round(inspM.reduce((a,b)=>a+b.pct,0)/inspM.length):0;
+  const corrAbiertas=D.correcciones.filter(c=>c.status!=='cerrada').length;
+  const html=`
+  <div style="border-bottom:3px solid #1D9E75;padding-bottom:10px;margin-bottom:14px">
+    <div style="font-size:17px;font-weight:700;color:#085041">Informe Mensual de Gestión Ambiental</div>
+    <div style="font-size:12px;color:#666">Proyecto Eólico Orosi–Alisios · Guanacaste, Costa Rica · ${month}</div>
+    <div style="font-size:11px;color:#888">ISO 14001:2015 · GRI · Legislación Ambiental CR</div>
+  </div>
+  <h3>Resumen ejecutivo</h3>
+  <table><tr><th>Indicador</th><th>Valor</th></tr>
+    <tr><td>Inspecciones realizadas en el mes</td><td>${inspM.length}</td></tr>
+    <tr><td>Cumplimiento promedio</td><td>${avgPct}%</td></tr>
+    <tr><td>Inspecciones cerradas (sin hallazgos)</td><td>${inspM.filter(i=>i.status==='cerrada').length}</td></tr>
+    <tr><td>Incidentes reportados</td><td>${incM.length}</td></tr>
+    <tr><td>Correcciones abiertas (acumulado)</td><td>${corrAbiertas}</td></tr>
+    <tr><td>Incidentes activos sin cerrar</td><td>${D.incidentes.filter(i=>i.status==='activo').length}</td></tr>
+  </table>
+  <h3>Inspecciones del período</h3>
+  ${inspM.length?`<table><tr><th>Área</th><th>Fecha</th><th>Inspector</th><th>Cumpl.</th><th>Estado</th></tr>${inspM.map(i=>`<tr><td>${i.areaName}</td><td>${i.fecha?.slice(0,10)}</td><td>${i.inspector}</td><td>${i.pct}%</td><td>${i.status}</td></tr>`).join('')}</table>`:'<p>Sin inspecciones en el período.</p>'}
+  <h3>Incidentes del período</h3>
+  ${incM.length?`<table><tr><th>ID</th><th>Tipo</th><th>Ubicación</th><th>Fecha</th><th>Estado</th></tr>${incM.map(i=>`<tr><td>${i.id}</td><td>${i.tipo}</td><td>${i.ubicacion}</td><td>${i.fecha?.slice(0,10)}</td><td>${i.status}</td></tr>`).join('')}</table>`:'<p>Sin incidentes en el período.</p>'}
+  <p style="font-size:10px;color:#bbb;margin-top:16px">Generado: ${new Date().toLocaleString('es-CR')} · Inspecciones Ambientales · ISO 14001:2015</p>`;
+  showReportModal('Informe Mensual — '+month,html);
+  if(D.emails_month.length>0){
+    setTimeout(()=>showEmailModal(`[Inspecciones Ambientales] Informe Mensual ${month}`,D.emails_month.join(', '),`Se adjunta el informe mensual de gestión ambiental del Proyecto Eólico Orosi–Alisios.\n\nResumen:\n- Inspecciones: ${inspM.length}\n- Cumplimiento promedio: ${avgPct}%\n- Incidentes reportados: ${incM.length}\n- Correcciones abiertas: ${corrAbiertas}\n---\nInspecciones Ambientales · ISO 14001:2015`),600);
+  }
+}
+function generateCustomReport(){generateMonthlyReport();}
+
+function renderInspList(){
+  const cont=document.getElementById('inspListContent');
+  if(!D.inspecciones.length){cont.innerHTML='<div class="empty"><div class="ico">🔍</div><p>Sin inspecciones</p></div>';return;}
+  cont.innerHTML=D.inspecciones.map(i=>`<div class="wfi" onclick="previewSavedInsp(${i.id})">
+    <div class="wfic" style="background:${i.status==='cerrada'?'rgba(29,158,117,.15)':'rgba(186,117,23,.15)'}">${i.status==='cerrada'?'✓':'🔧'}</div>
+    <div class="wfin"><div class="t">${i.areaName}</div><div class="m">${i.fecha?.slice(0,10)} · ${i.inspector} · ${i.pct}%</div></div>
+    <span class="chip ${i.status==='cerrada'?'cg2':'ca2'}">${i.status}</span>
+  </div>`).join('');
+}
+function updateSavedReports(){
+  const cont=document.getElementById('savedReportsList');if(!cont)return;
+  if(!D.inspecciones.length){cont.innerHTML='<div class="empty"><div class="ico">📁</div><p>Sin inspecciones</p></div>';return;}
+  cont.innerHTML=D.inspecciones.slice(0,8).map(i=>`<div class="wfi" onclick="previewSavedInsp(${i.id})">
+    <div class="wfic" style="background:rgba(29,158,117,.12)">📄</div>
+    <div class="wfin"><div class="t">${i.areaName}</div><div class="m">${i.fecha?.slice(0,10)} · ${i.pct}% · ${i.status}</div></div>
+  </div>`).join('');
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function updateDashboard(){
+  const total=D.inspecciones.length,abiertas=D.inspecciones.filter(i=>i.status==='abierta').length;
+  const cerradas=D.inspecciones.filter(i=>i.status==='cerrada').length;
+  const incActivos=D.incidentes.filter(i=>i.status==='activo').length;
+  const avgPct=total?Math.round(D.inspecciones.reduce((a,b)=>a+b.pct,0)/total):0;
+  document.getElementById('k1').textContent=total?avgPct+'%':'—';
+  document.getElementById('k2').textContent=abiertas;
+  document.getElementById('k3').textContent=cerradas;
+  document.getElementById('k4').textContent=incActivos;
+  document.getElementById('openCount').textContent=abiertas;
+  document.getElementById('openIncCount').textContent=incActivos;
+
+  // Open inspections
+  const oi=D.inspecciones.filter(i=>i.status==='abierta');
+  document.getElementById('openInspList').innerHTML=oi.length?oi.slice(0,4).map(i=>{
+    const c=D.correcciones.filter(x=>x.inspId===i.id&&x.status!=='cerrada').length;
+    return `<div class="wfi" onclick="showTab('correcciones')"><div class="wfic" style="background:rgba(186,117,23,.15)">🔧</div><div class="wfin"><div class="t">${i.areaName}</div><div class="m">${i.fecha?.slice(0,10)} · ${i.inspector} · ${i.pct}% · ${c} correcc. pend.</div></div></div>`;
+  }).join(''):'<div class="empty"><div class="ico">✓</div><p>Sin hallazgos abiertos</p></div>';
+
+  // Open incidents
+  const icons={derrame_hc:'🛢',derrame_agua:'💧',incendio:'🔥',fauna_aves:'🦅',fauna_terrestre:'🦊',fauna_marina:'🐢',residuos:'♻',emision:'💨',otro:'⚠'};
+  const oinc=D.incidentes.filter(i=>i.status==='activo');
+  document.getElementById('openIncList').innerHTML=oinc.length?oinc.slice(0,3).map(i=>`<div class="wfi" onclick="openIncModal('${i.id}')"><div class="wfic">${icons[i.tipo]||'⚠'}</div><div class="wfin"><div class="t">${i.id}</div><div class="m">${i.ubicacion} · ${i.fecha?.slice(0,10)}</div></div></div>`).join(''):'<div class="empty"><div class="ico">📋</div><p>Sin incidentes activos</p></div>';
+
+  // Semáforo por área
+  const lastPerArea={};
+  D.inspecciones.forEach(i=>{if(!lastPerArea[i.areaName]||i.timestamp>lastPerArea[i.areaName].timestamp)lastPerArea[i.areaName]=i;});
+  const semEl=document.getElementById('semaforo');
+  const areas=Object.values(lastPerArea).sort((a,b)=>a.pct-b.pct);
+  semEl.innerHTML=areas.length?areas.map(i=>{
+    const col=i.pct>=80?'var(--g3)':i.pct>=50?'var(--a2)':'var(--r2)';
+    return `<div class="sf-row"><div class="sf-dot" style="background:${col}"></div><div class="sf-name">${i.areaName}</div><div class="sf-bar"><div class="sf-fill" style="width:${i.pct}%;background:${col}"></div></div><div class="sf-pct" style="color:${col}">${i.pct}%</div></div>`;
+  }).join(''):'<div class="empty" style="padding:.5rem"><p>Sin datos</p></div>';
+
+  // Días abiertos
+  const now=Date.now();
+  const abiertosCorrList=D.correcciones.filter(c=>c.status!=='cerrada');
+  document.getElementById('diasAbiertos').innerHTML=abiertosCorrList.length?abiertosCorrList.slice(0,4).map(c=>{
+    const dias=Math.ceil((now-new Date(c.fechaHallazgo||c.historial[0]?.fecha||now))/(864e5));
+    const col=dias>14?'var(--r3)':dias>7?'var(--a3)':'var(--text3)';
+    return `<div style="display:flex;justify-content:space-between;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.74rem"><span style="color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.hallazgo.slice(0,28)}…</span><span style="color:${col};font-family:var(--font-m);flex-shrink:0;margin-left:6px">${dias}d</span></div>`;
+  }).join(''):'<div class="empty" style="padding:.5rem"><p>Sin hallazgos abiertos</p></div>';
+
+  // Resumen por inspector
+  const byInsp={};
+  D.inspecciones.forEach(i=>{if(!byInsp[i.inspector])byInsp[i.inspector]={n:0,sum:0};byInsp[i.inspector].n++;byInsp[i.inspector].sum+=i.pct;});
+  document.getElementById('resInspector').innerHTML=Object.keys(byInsp).length?Object.entries(byInsp).slice(0,4).map(([name,v])=>{
+    const avg=Math.round(v.sum/v.n);const col=avg>=80?'var(--g3)':avg>=50?'var(--a3)':'var(--r3)';
+    return `<div style="display:flex;align-items:center;gap:6px;padding:.3rem 0;border-bottom:1px solid var(--border)"><span style="font-size:.74rem;color:var(--text2);flex:1">${name}</span><span style="font-size:.7rem;color:var(--text3)">${v.n} insp.</span><span style="color:${col};font-family:var(--font-m);font-size:.74rem">${avg}%</span></div>`;
+  }).join(''):'<div class="empty" style="padding:.5rem"><p>Sin datos</p></div>';
+
+  updateCharts();renderCorrList();
+}
+
+function updateCharts(){
+  // Trend
+  const trend=D.inspecciones.slice(0,12).reverse();
+  destroyChart('cTrend');
+  if(trend.length)charts['cTrend']=new Chart(document.getElementById('cTrend'),{type:'line',data:{labels:trend.map(i=>i.fecha?.slice(5,10)||'—'),datasets:[{data:trend.map(i=>i.pct),borderColor:'rgba(29,158,117,1)',backgroundColor:'rgba(29,158,117,.08)',borderWidth:2,fill:true,tension:.4,pointBackgroundColor:'rgba(29,158,117,1)',pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5d8070',font:{size:9}},grid:{display:false}},y:{min:0,max:100,ticks:{color:'#5d8070',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+  // Incidents donut
+  const incCounts={};
+  D.incidentes.forEach(i=>{const t={derrame_hc:'Derrame HC',derrame_agua:'Derrame H₂O',incendio:'Incendio',fauna_aves:'Fauna aves',fauna_terrestre:'Fauna terr.',fauna_marina:'Fauna mar.',residuos:'Residuos',emision:'Emisión',otro:'Otro'}[i.tipo]||i.tipo;incCounts[t]=(incCounts[t]||0)+1;});
+  const ik=Object.keys(incCounts);
+  destroyChart('cInc');
+  if(ik.length)charts['cInc']=new Chart(document.getElementById('cInc'),{type:'doughnut',data:{labels:ik,datasets:[{data:ik.map(k=>incCounts[k]),backgroundColor:['rgba(186,117,23,.8)','rgba(24,95,165,.8)','rgba(163,45,45,.8)','rgba(29,158,117,.8)','rgba(93,202,165,.8)','rgba(55,138,221,.8)','rgba(239,159,39,.8)','rgba(95,94,90,.8)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#5d8070',font:{size:9},boxWidth:9,padding:5}}},cutout:'60%'}});
+}
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+// ═══════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════
+function stripHTML(html){
+  const tmp=document.createElement('div');
+  tmp.innerHTML=html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/tr>/gi,'\n').replace(/<\/td>/gi,' | ').replace(/<\/th>/gi,' | ');
+  return tmp.textContent||tmp.innerText||'';
+}
+
+async function showEmailModal(subject,to,body){
+  _eTo=to||'';_eSub=subject||'';_eBody=body||'';
+  const te=document.getElementById('emTitle');if(te)te.textContent='📧 '+subject.slice(0,40);
+  const pe=document.getElementById('emPreview');if(pe)pe.textContent=body;
+  if(D.config.paUrl){
+    const badge=document.getElementById('emPABadge');if(badge)badge.style.display='block';
+    const sent=await sendPA(to,subject,body);
+    if(badge)badge.style.display='none';
+    if(sent){showToast('✅ Notificación enviada a '+to);return;}
+  }
+  document.getElementById('emailModal').classList.add('open');
+}
+function openMailto(){
+  window.location.href=`mailto:${encodeURIComponent(_eTo)}?subject=${encodeURIComponent(_eSub)}&body=${encodeURIComponent(_eBody)}`;
+}
+function copyEmail(){
+  const text=`Para: ${_eTo}\nAsunto: ${_eSub}\n\n${_eBody}`;
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>showToast('Texto copiado'));
+  else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();showToast('Texto copiado');}
+}
+async function sendPA(to,subject,body){
+  if(!D.config.paUrl)return false;
+  try{const r=await fetch(D.config.paUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,subject,body:body.replace(/\n/g,'<br>'),from_name:D.config.paName||'Inspecciones Ambientales'})});return r.ok||r.status===202;}
+  catch(e){return false;}
+}
+function savePAConfig(){
+  const url=document.getElementById('paUrl')?.value?.trim()||'';
+  const name=document.getElementById('paName')?.value?.trim()||'Inspecciones Ambientales';
+  D.config.paUrl=url;D.config.paName=name;
+  save();updatePAStatus();showToast(url?'✅ Power Automate configurado':'✅ Guardado (modo correo manual)');
+}
+function clearPA(){D.config.paUrl='';save();updatePAStatus();}
+async function testPA(){
+  const res=document.getElementById('paTestRes')||document.getElementById('paTestRes2');
+  if(res)res.textContent='⏳ Probando...';
+  if(!D.config.paUrl){if(res)res.textContent='Sin URL — se usará Outlook al notificar';return;}
+  const ok=await sendPA('test@test.com','[Test] Inspecciones Ambientales','Prueba de notificación.\nFecha: '+new Date().toLocaleString('es-CR'));
+  if(res){res.textContent=ok?'✅ Enviado correctamente':'⚠ Error. Verifique la URL y que el flujo esté activo.';res.style.color=ok?'var(--g4)':'var(--a3)';}
+}
+function updatePAStatus(){
+  const dot=document.getElementById('paStatusDot');const txt=document.getElementById('paStatusText');
+  const cfg=document.getElementById('paCfgd');const wiz=document.getElementById('paSetupWizard');
+  if(!dot||!txt)return;
+  if(D.config.paUrl){
+    dot.style.cssText='width:8px;height:8px;border-radius:50%;background:var(--g3);box-shadow:0 0 5px var(--g3);flex-shrink:0';
+    txt.textContent='⚡ Power Automate activo — M365';txt.style.color='var(--g4)';
+    if(cfg)cfg.style.display='block';if(wiz)wiz.style.display='none';
+    const d=document.getElementById('paUrlDisp');if(d)d.textContent=D.config.paUrl.slice(0,55)+'...';
+    const pu=document.getElementById('paUrl');if(pu)pu.value=D.config.paUrl;
+    const pn=document.getElementById('paName');if(pn)pn.value=D.config.paName||'';
+  } else {
+    dot.style.cssText='width:8px;height:8px;border-radius:50%;background:var(--a2);flex-shrink:0';
+    txt.textContent='Modo correo manual — abre Outlook/Gmail al notificar';txt.style.color='var(--a3)';
+    if(cfg)cfg.style.display='none';if(wiz)wiz.style.display='block';
+  }
+}
+
+// ═══════════════════════════════════════
+// GOOGLE SHEETS via APPS SCRIPT — sin APIs, sin OAuth
+// ═══════════════════════════════════════
+
+function isGASConfigured(){ return !!(D.config.gasUrl && D.config.gasUrl.includes('script.google.com')); }
+function isTokenValid(){ return isGASConfigured(); }
+function initGAPI(){}
+function driveSignIn(){ showCfgTab('drive'); showTab('config'); }
+function driveSignOut(){ clearGAS(); }
+function saveDriveConfig(){ saveGASConfig(); }
+
+async function saveToDrive(){
+  saveLocal();
+  if(!isGASConfigured()){ setSyncDot('error'); return; }
+  setSyncDot('syncing');
+  try{
+    // Use GET with encoded data to avoid CORS issues from file:// protocol
+    const payload = encodeURIComponent(JSON.stringify(D));
+    const url = D.config.gasUrl + '?action=save&data=' + payload;
+    const res = await fetch(url);
+    const text = await res.text();
+    if(text.trim()==='ok'){ setSyncDot('ok'); }
+    else { setSyncDot('error'); showToast('⚠ Sheets: '+text.slice(0,40),'error'); }
+  } catch(e){
+    console.warn('GAS save:',e);
+    setSyncDot('error');
+    showToast('⚠ Error al guardar en Sheets — datos locales','error');
+  }
+}
+
+async function loadFromDrive(){
+  if(!isGASConfigured()) return false;
+  setSyncDot('syncing');
+  try{
+    const res = await fetch(D.config.gasUrl + '?action=load&t=' + Date.now());
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const text = await res.text();
+    if(!text || text.trim()==='null' || text.trim()==='') { setSyncDot('ok'); return false; }
+    const remote = JSON.parse(text);
+    if(remote && remote.inspecciones){
+      const lc=D.config; D=remote; D.config={...remote.config, gasUrl:lc.gasUrl};
+      saveLocal(); setSyncDot('ok'); return true;
+    }
+    setSyncDot('ok'); return false;
+  } catch(e){ console.warn('GAS load:',e); setSyncDot('error'); return false; }
+}
+
+function saveGASConfig(){
+  const url=document.getElementById('gasUrl')?.value?.trim();
+  if(!url||!url.includes('script.google.com')){
+    alert('Pegue una URL válida de Google Apps Script\n(debe empezar con https://script.google.com/macros/s/...)'); return;
+  }
+  D.config.gasUrl=url; save(); updateDriveUI(true); showToast('✅ Conectado a Google Sheets');
+  loadFromDrive().then(ok=>{ if(ok){ updateDashboard();renderCorrList();renderIncLists();updateSavedReports();renderDbLists(); } });
+}
+
+function clearGAS(){ D.config.gasUrl=''; saveLocal(); updateDriveUI(false); showToast('Desconectado'); }
+
+async function testGAS(){
+  const res=document.getElementById('gasTestRes'); if(res) res.textContent='⏳ Probando...';
+  if(!isGASConfigured()){ if(res){res.textContent='Pegue la URL primero';res.style.color='var(--a3)';} return; }
+  try{
+    const r=await fetch(D.config.gasUrl+'?action=ping&t='+Date.now());
+    const text=await r.text();
+    const ok=text.includes('ok')||text.includes('pong')||r.ok;
+    if(res){res.textContent=ok?'✅ Conexión exitosa con Google Sheets':'⚠ Respuesta inesperada. Verifique la implementación.';res.style.color=ok?'var(--g4)':'var(--a3)';}
+  }catch(e){ if(res){res.textContent='⚠ No se pudo conectar. Verifique la URL y que "Acceso" sea "Cualquiera".';res.style.color='var(--r3)';} }
+}
+
+async function syncAllToDrive(){
+  if(!isGASConfigured()){showCfgTab('drive');showTab('config');return;}
+  showToast('🔄 Sincronizando con Google Sheets...'); await saveToDrive(); showToast('✅ Datos sincronizados');
+}
+
+function updateDriveUI(connected){
+  const dot=document.getElementById('driveDot'),txt=document.getElementById('driveText'),cd=document.getElementById('driveConnectedCard');
+  if(!dot)return;
+  if(connected&&isGASConfigured()){
+    dot.style.cssText='width:9px;height:9px;border-radius:50%;background:var(--g3);box-shadow:0 0 6px var(--g3);flex-shrink:0';
+    txt.textContent='✅ Conectado — datos en Google Sheets';txt.style.color='var(--g4)';
+    if(cd)cd.style.display='block';
+    const d=document.getElementById('gasUrlDisp');if(d)d.textContent=(D.config.gasUrl||'').slice(0,60)+'...';
+    setSyncDot('ok');
+  } else {
+    dot.style.cssText='width:9px;height:9px;border-radius:50%;background:var(--s3);flex-shrink:0';
+    txt.textContent='Sin conectar — datos guardados solo en este dispositivo';txt.style.color='var(--text3)';
+    if(cd)cd.style.display='none';
+    if(D.config.gasUrl){const el=document.getElementById('gasUrl');if(el)el.value=D.config.gasUrl;}
+    setSyncDot('error');
+  }
+}
+
+function downloadAppsScript(){
+  const code=`// ================================================
+// Inspecciones Ambientales — Apps Script DB
+// 1. Pegue este código en Extensiones > Apps Script
+// 2. Implemente como Aplicación web
+//    - Quién puede acceder: Cualquiera
+// 3. Copie la URL y péguela en la app
+// ================================================
+
+const SHEET_NAME = 'DB';
+
+function doGet(e) {
+  const action = (e.parameter && e.parameter.action) || 'load';
+  if (action === 'ping') {
+    return out('ok');
+  }
+  if (action === 'load') {
+    try {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const sheet = ss.getSheetByName(SHEET_NAME);
+      if (!sheet) return out('null');
+      const data = sheet.getRange(1, 1).getValue();
+      return out(data || 'null');
+    } catch(err) { return out('null'); }
+  }
+  return out('null');
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    if (body.action === 'save' && body.data) {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      let sheet = ss.getSheetByName(SHEET_NAME);
+      if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+      sheet.getRange(1,1).setValue(JSON.stringify(body.data));
+      writeTab(ss, 'Inspecciones', body.data.inspecciones || [], [
+        'ID','Area','Inspector','Responsable','Email','Fecha','Clima','Cumplimiento%','Hallazgos','Estado','FechaLimite','Obs'
+      ], function(i){ return [i.id,i.areaName,i.inspector,i.respCorr||'',i.emailCorr||'',i.fecha||'',i.clima||'',i.pct,i.hallazgos||0,i.status,i.fechaLimite||'',i.obs||'']; }, '#1D9E75');
+      writeTab(ss, 'Incidentes', body.data.incidentes || [], [
+        'ID','Tipo','Subtipo','Ubicacion','Lat','Lng','Fecha','Responsable','Email','Estado','Descripcion','Acciones','Especie','EstAnimal','Causa'
+      ], function(i){ return [i.id,i.tipo,i.subtipo||'',i.ubicacion,i.lat||'',i.lng||'',i.fecha||'',i.resp||'',i.emailResp||'',i.status,i.desc||'',i.acciones||'',i.fEspecie||'',i.fEstado||'',i.fCausa||'']; }, '#A32D2D');
+      writeTab(ss, 'Correcciones', body.data.correcciones || [], [
+        'ID','ID_Insp','Area','Hallazgo','Ref','Estado','Status','Responsable','FechaHallazgo','FechaLimite','FechaCierre','Descripcion'
+      ], function(c){ return [c.id,c.inspId,c.areaName,c.hallazgo,c.ref,c.estado,c.status,c.responsable||'',c.fechaHallazgo||'',c.fechaLimite||'',c.fechaCierre||'',c.descripcionCorr||'']; }, '#BA7517');
+      return out('ok');
+    }
+  } catch(err) { Logger.log(err); }
+  return out('error');
+}
+
+function writeTab(ss, name, rows, headers, mapper, color) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  sheet.clearContents();
+  sheet.getRange(1,1,1,headers.length).setValues([headers])
+    .setBackground(color).setFontColor('#ffffff').setFontWeight('bold');
+  if (rows.length > 0) {
+    const data = rows.map(mapper);
+    sheet.getRange(2,1,data.length,headers.length).setValues(data);
+  }
+}
+
+function out(text) {
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.TEXT);
+}`;
+  const blob=new Blob([code],{type:'text/javascript'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='InspeccionesAmbientales_AppsScript.js';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);}catch(e){}
+  const w=window.open('','_blank');
+  if(w){w.document.write('<pre style="font-size:12px;white-space:pre-wrap;padding:20px;font-family:monospace;background:#1a2b1f;color:#5DCAA5">'+code.replace(/</g,'&lt;')+'</pre>');w.document.close();}
+}
+
+// ═══════════════════════════════════════
+// DB
+// ═══════════════════════════════════════
+function addEmail(){
+  const input=document.getElementById('newEmailMonth');const email=input.value.trim();
+  if(!email||!email.includes('@')){alert('Email inválido');return;}
+  if(!D.emails_month.includes(email)){D.emails_month.push(email);save();renderEmailTags();}
+  input.value='';
+}
+function removeEmail(e){D.emails_month=D.emails_month.filter(x=>x!==e);save();renderEmailTags();}
+function renderEmailTags(){
+  const cont=document.getElementById('emailTagsMonth');if(!cont)return;
+  cont.innerHTML=D.emails_month.length?D.emails_month.map(e=>`<span class="etag">${e}<button onclick="removeEmail('${e}')">×</button></span>`).join(''):'<div style="font-size:.76rem;color:var(--text3)">Sin correos configurados</div>';
+}
+function addDbItem(cat,inputId){
+  const v=document.getElementById(inputId)?.value?.trim();if(!v)return;
+  if(!D.db[cat])D.db[cat]=[];if(!D.db[cat].includes(v)){D.db[cat].push(v);save();renderDbLists();document.getElementById(inputId).value='';}
+}
+function removeDbItem(cat,val){D.db[cat]=(D.db[cat]||[]).filter(i=>i!==val);save();renderDbLists();}
+function renderDbLists(){
+  const m={personas:'dbPersList',emails:'dbEmailsList',fauna:'dbFaunaList',estructuras:'dbEstrucList',entidades:'dbEntidList'};
+  Object.entries(m).forEach(([cat,id])=>{
+    const cont=document.getElementById(id);if(!cont)return;
+    cont.innerHTML=(D.db[cat]||[]).length?(D.db[cat]||[]).map(v=>`<span class="etag">${v}<button onclick="removeDbItem('${cat}','${v.replace(/'/g,"\\'")}')">×</button></span>`).join(''):'<div style="font-size:.76rem;color:var(--text3)">Sin entradas</div>';
+  });
+}
+function updateCfgStats(){
+  const c=document.getElementById('cfgStats');if(!c)return;
+  c.innerHTML=`Inspecciones: <strong>${D.inspecciones.length}</strong> · Correcciones: <strong>${D.correcciones.length}</strong> · Incidentes: <strong>${D.incidentes.length}</strong><br>Personas: <strong>${D.db.personas?.length||0}</strong> · Fauna: <strong>${D.db.fauna?.length||0}</strong>`;
+}
+
+// ═══════════════════════════════════════
+// PHOTOS
+// ═══════════════════════════════════════
+function triggerFile(id){document.getElementById(id)?.click();}
+function checkOtroParqueInsp(){
+  const v=document.getElementById('parqueInsp').value;
+  document.getElementById('otroParqueInspDiv').style.display=v==='otro'?'block':'none';
+}
+function checkOtroParqueInc(){
+  const v=document.getElementById('parqueInc').value;
+  document.getElementById('otroParqueIncDiv').style.display=v==='otro'?'block':'none';
+}
+function addPhotos(inputId,gridId){
+  const input=document.getElementById(inputId);const grid=document.getElementById(gridId);
+  if(!input||!grid||!input.files?.length)return;
+  Array.from(input.files).forEach(file=>{
+    const ph=document.createElement('div');ph.className='pthumb';ph.style.cssText='display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--text3)';ph.textContent='⏳';grid.appendChild(ph);
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=new Image();
+      img.onload=()=>{
+        const MAX=1200;let w=img.width,h=img.height;
+        if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+        const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        const resized=canvas.toDataURL('image/jpeg',.82);
+        ph.innerHTML=`<img src="${resized}" style="width:100%;height:100%;object-fit:cover"><button class="prm" onclick="this.parentNode.remove()">×</button>`;
+      };
+      img.onerror=()=>{ph.innerHTML=`<div style="font-size:.8rem;text-align:center">📎<br><span style="font-size:.6rem">${file.name.slice(0,10)}</span></div><button class="prm" onclick="this.parentNode.remove()">×</button>`;};
+      img.src=e.target.result;
+    };
+    reader.onerror=()=>{ph.textContent='❌';};
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+
+// ═══════════════════════════════════════
+// EXPORT / IMPORT
+// ═══════════════════════════════════════
+function mDl(blob,filename){
+  try{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},800);}catch(e){}
+}
+function exportJSON(){
+  const c=JSON.stringify(D,null,2);const fn='InspeccionesAmbientales_'+new Date().toISOString().slice(0,10)+'_'+new Date().toTimeString().slice(0,5).replace(':','')+'.json';
+  mDl(new Blob([c],{type:'application/json'}),fn);
+  const w=window.open('','_blank');if(w){w.document.write('<pre style="font-size:11px;word-break:break-all;white-space:pre-wrap">'+c+'</pre>');w.document.close();}
+}
+function escCSV(v){if(v==null)return'';const s=String(v).replace(/"/g,'""');return(s.includes(',')||s.includes('"')||s.includes('\n'))?`"${s}"`:s;}
+function rowCSV(arr){return arr.map(escCSV).join(',')+'\r\n';}
+function exportCSV(type){
+  let csv='',fn='';
+  if(type==='inspecciones'){
+    fn=`Inspecciones_${new Date().toISOString().slice(0,10)}.csv`;
+    csv+=rowCSV(['ID','Área','Inspector','Responsable','Email','Fecha','Clima','Cumplimiento%','Aplicables','Hallazgos','No Aplica','Estado','Observaciones','FechaLímite']);
+    D.inspecciones.forEach(i=>{const ap=Object.values(i.scores||{}).filter(v=>v!=='na');csv+=rowCSV([i.id,i.areaName,i.inspector,i.respCorr||'',i.emailCorr||'',i.fecha?.replace('T',' ')||'',i.clima||'',i.pct,ap.length,i.hallazgos||0,i.naCount||0,i.status,i.obs||'',i.fechaLimite||'']);});
+  } else if(type==='correcciones'){
+    fn=`Correcciones_${new Date().toISOString().slice(0,10)}.csv`;
+    csv+=rowCSV(['ID','ID Insp.','Área','Hallazgo','Referencia','Estado Hallazgo','Status','Responsable','Email','Fecha Hallazgo','Fecha Límite','Fecha Cierre','Descripción']);
+    D.correcciones.forEach(c=>{csv+=rowCSV([c.id,c.inspId,c.areaName,c.hallazgo,c.ref,c.estado,c.status,c.responsable||'',c.emailResp||'',c.fechaHallazgo?.replace('T',' ')||'',c.fechaLimite||'',c.fechaCierre?.slice(0,10)||'',c.descripcionCorr||'']);});
+  } else if(type==='incidentes'){
+    fn=`Incidentes_${new Date().toISOString().slice(0,10)}.csv`;
+    csv+=rowCSV(['ID','Tipo','Subtipo','Ubicación','Lat','Lng','Fecha','Responsable','Email','Estado','Descripción','Acciones','Notificados','Especie','Científico','EstAnimal','Causa','Estructura']);
+    D.incidentes.forEach(i=>{csv+=rowCSV([i.id,i.tipo,i.subtipo||'',i.ubicacion,i.lat||'',i.lng||'',i.fecha?.replace('T',' ')||'',i.resp||'',i.emailResp||'',i.status,i.desc||'',i.acciones||'',i.notif||'',i.fEspecie||'',i.fCientifico||'',i.fEstado||'',i.fCausa||'',i.fEstructura||'']);});
+  }
+  mDl(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),fn);
+}
+function exportAll(){exportCSV('inspecciones');setTimeout(()=>exportCSV('correcciones'),600);setTimeout(()=>exportCSV('incidentes'),1200);setTimeout(()=>exportJSON(),1800);}
+function exportAllHTML(){
+  let html='';
+  D.inspecciones.forEach(i=>{const a=AREAS[i.area];if(!a)return;const rows=a.items.map(it=>{const s=i.scores[it.id];return`<tr><td>${it.l}</td><td>${s==='na'?'N/A':s===2?'✓ Conforme':s===1?'⚠ Parcial':s===0?'✗ No Conforme':'—'}</td><td>${it.r}</td></tr>`;}).join('');html+=`<h1>${a.name} — ${i.fecha?.slice(0,10)}</h1><p>${i.inspector} | ${i.pct}%</p><table><tr><th>Criterio</th><th>Estado</th><th>Referencia</th></tr>${rows}</table><hr>`;});
+  D.incidentes.forEach(i=>{html+=`<h1>Incidente ${i.id}</h1><p>${i.tipo} | ${i.ubicacion} | ${i.fecha?.slice(0,10)} | ${i.status}</p><p>${i.desc||'—'}</p><hr>`;});
+  dlHTML(html||'<p>Sin datos</p>','Informes_'+new Date().toISOString().slice(0,10)+'.html');
+}
+function importJSON(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{try{const data=JSON.parse(e.target.result);if(data.inspecciones&&data.incidentes){D=data;save();updateDashboard();renderCorrList();renderIncLists();updateSavedReports();renderDbLists();renderEmailTags();updatePAStatus();alert(`✓ Datos importados: ${data.inspecciones.length} inspecciones, ${data.incidentes.length} incidentes`);}else alert('Archivo JSON inválido');}catch{alert('Error al leer el archivo');}};
+  reader.readAsText(file);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+function showToast(msg,type='success'){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:${type==='error'?'var(--r2)':'var(--g2)'};color:${type==='error'?'#fff':'var(--g4)'};border:1px solid ${type==='error'?'var(--r3)':'var(--g3)'};padding:.5rem 1rem;border-radius:20px;font-size:.8rem;font-family:var(--font-h);z-index:9999;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s`;
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.style.opacity='0',2600);setTimeout(()=>t.remove(),3000);
+}
+</script>
+</body>
+</html>
